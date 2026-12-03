@@ -7,8 +7,10 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "typecheck": "tsc --noEmit",
     "postinstall": "prisma generate",
     "test": "jest",
+    "test:integration": "jest --testPathIgnorePatterns /node_modules/ --testPathPatterns tests/integration",
     "test:watch": "jest --watch"
   },
   "dependencies": {

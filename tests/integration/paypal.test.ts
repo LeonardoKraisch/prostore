@@ -1,4 +1,4 @@
-import { generateAccessToken, paypal } from "../lib/paypal";
+import { generateAccessToken, paypal } from "../../lib/paypal";
 
 test("generates token from paypal", async () => {
   const token = await generateAccessToken();

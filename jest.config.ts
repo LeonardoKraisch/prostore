@@ -105,6 +105,10 @@ const config: Config = {
 
   // A preset that is used as a base for Jest's configuration
   preset: "ts-jest",
+  moduleNameMapper: { "^@/(.*)$": "<rootDir>/$1" },
+  // Testes de integração chamam serviços reais (PayPal sandbox) e precisam de credenciais:
+  // ficam fora do "npm test" e do CI; rode com "npm run test:integration".
+  testPathIgnorePatterns: ["/node_modules/", "/tests/integration/"],
 
   // Run tests from one or more projects
   // projects: undefined,

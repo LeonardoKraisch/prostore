@@ -1,5 +1,7 @@
 # Prostore
 
+[![CI](https://github.com/LeonardoKraisch/prostore/actions/workflows/ci.yml/badge.svg)](https://github.com/LeonardoKraisch/prostore/actions/workflows/ci.yml)
+
 A demo shirt shop built with Next.js 15, TypeScript, PostgreSQL (Neon) and Prisma.
 
 **Live demo:** https://prostore-bice-nu.vercel.app
@@ -19,16 +21,33 @@ A demo shirt shop built with Next.js 15, TypeScript, PostgreSQL (Neon) and Prism
 
 ## Beyond the course
 
-This project started from Brad Traversy's course and was extended:
+This project started from Brad Traversy's course. I then reviewed it the way I would review a codebase before shipping it, and fixed what I found:
 
-- **Security:** server-side authorization on every admin action (checked
-  against the database), no password hashes sent to the client, cart prices
-  always read from the database, open-redirect protection, security headers,
-  secure cookies and rate limiting on sign-in and sign-up
-- **Production setup:** robots.txt, sitemap, Open Graph metadata, idempotent
-  Stripe payment intents, BRL currency
-- **Design:** a new visual identity ("woven label" price tags, Bricolage
-  Grotesque display type, new logo) and redesigned storefront pages
+| Area | What the course code did | What it does now |
+|---|---|---|
+| Admin authorization | Trusted the role stored in the JWT | `requireAdmin()` re-reads the role from the database on every admin action. A demoted or deleted admin loses access immediately. *(tested)* |
+| Login redirect | Followed any `callbackUrl` | Only internal paths are accepted. `//evil.com`, `https://…` and `javascript:` go to `/`. *(tested)* |
+| Payments | Marking an order as paid was reachable as a server action | `markOrderAsPaid` is server-only and runs only after the payment provider confirms. Stripe payment intents are idempotent. |
+| Prices | Some paths trusted values sent by the client | Cart and order prices are always read from the database. |
+| User data | Password hashes could reach the client | Hashes are never serialized to the client. |
+| Abuse | No limits | A rate limit on sign-in and sign-up in the app, plus a Vercel firewall rule that returns 429 after 10 requests. |
+| Platform | Older Next.js, no security headers | Next.js 15.5.29, CSP and security headers, secure cookies. |
+
+Other changes:
+
+- **Production setup:** robots.txt, sitemap and Open Graph metadata; BRL currency *(tested)*; a demo-store banner; environment variables reviewed and marked sensitive on Vercel.
+- **Licensing:** third-party product photos and real brand names were replaced with fictional brands and Unsplash photos. The original MIT authorship is credited.
+- **Design:** a new visual identity ("woven label" price tags, Bricolage Grotesque display type, a new logo), redesigned storefront pages and light/dark themes that follow the system setting.
+- **Quality:** CI runs lint, type checks and unit tests on every push.
+
+## Tests
+
+```bash
+npm test                  # unit tests: auth guard, redirect safety, currency (no network)
+npm run test:integration  # PayPal sandbox: needs PAYPAL_* credentials in .env
+npm run typecheck
+npm run lint
+```
 
 ## Getting started
 
