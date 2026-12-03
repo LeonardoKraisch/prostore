@@ -1,3 +1,7 @@
+// query-string só é distribuído como ESM, que o ts-jest (CommonJS) não carrega;
+// estas funções não o usam.
+jest.mock("query-string", () => ({}));
+
 import { formatCurrency, round2 } from "../lib/utils";
 
 // Intl usa espaço não separável entre "R$" e o valor.
