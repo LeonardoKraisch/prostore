@@ -3,6 +3,8 @@
 import * as React from "react"
 import * as LabelPrimitive from "@radix-ui/react-label"
 import { Slot } from "@radix-ui/react-slot"
+import { useLocale } from "@/lib/i18n/client"
+import { translateMessage } from "@/lib/i18n/messages"
 import {
   Controller,
   FormProvider,
@@ -147,7 +149,8 @@ const FormMessage = React.forwardRef<
   React.HTMLAttributes<HTMLParagraphElement>
 >(({ className, children, ...props }, ref) => {
   const { error, formMessageId } = useFormField()
-  const body = error ? String(error?.message ?? "") : children
+  const locale = useLocale()
+  const body = error ? translateMessage(locale, String(error?.message ?? "")) : children
 
   if (!body) {
     return null

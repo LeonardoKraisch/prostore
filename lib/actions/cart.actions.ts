@@ -8,6 +8,7 @@ import { prisma } from "@/db/prisma";
 import { cartItemSchema, insertCartSchema } from "../validators";
 import { revalidatePath } from "next/cache";
 import { Prisma } from "../generated/prisma";
+import { tr } from "@/lib/i18n/server";
 
 const calcPrice = (items: CartItemProps[]) => {
   const itemsPrice = round2(
@@ -70,7 +71,7 @@ export async function addItemToCart(data: CartItemProps) {
       revalidatePath(`/product/${product.slug}`);
       return {
         success: true,
-        message: `${product.name} added to cart`,
+        message: await tr(`${product.name} added to cart`),
       };
     } else {
       const existItem = (cart.items as CartItemProps[]).find(
@@ -98,13 +99,13 @@ export async function addItemToCart(data: CartItemProps) {
       revalidatePath(`/product/${product.slug}`);
       return {
         success: true,
-        message: `${product.name} ${existItem ? "updated in" : "added to"} cart`,
+        message: await tr(`${product.name} ${existItem ? "updated in" : "added to"} cart`),
       };
     }
   } catch (error) {
     return {
       success: false,
-      message: formatError(error),
+      message: await tr(formatError(error)),
     };
   }
 }
@@ -183,9 +184,9 @@ export async function removeItemFromCart(productId: string) {
 
     return {
       success: true,
-      message: `${product.name} was removed from cart`,
+      message: await tr(`${product.name} was removed from cart`),
     };
   } catch (error) {
-    return { success: false, message: formatError(error) };
+    return { success: false, message: await tr(formatError(error)) };
   }
 }

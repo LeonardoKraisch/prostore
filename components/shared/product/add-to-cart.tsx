@@ -7,6 +7,7 @@ import { useToast } from "@/hooks/use-toast";
 import { ToastAction } from "@/components/ui/toast";
 import { addItemToCart, removeItemFromCart } from "@/lib/actions/cart.actions";
 import { useTransition } from "react";
+import { useT } from "@/lib/i18n/client";
 
 const AddToCart = ({
   cart,
@@ -17,6 +18,7 @@ const AddToCart = ({
 }) => {
   const router = useRouter();
   const { toast } = useToast();
+  const t = useT();
 
   const [isPending, startTransition] = useTransition();
 
@@ -35,10 +37,10 @@ const AddToCart = ({
         action: (
           <ToastAction
             className="bg-primary text-primary-foreground hover:bg-primary/90"
-            altText="View cart"
+            altText={t.product.viewCart}
             onClick={() => router.push("/cart")}
           >
-            View cart
+            {t.product.viewCart}
           </ToastAction>
         ),
       });
@@ -65,7 +67,7 @@ const AddToCart = ({
         size="icon"
         type="button"
         onClick={handleRemoveFromCart}
-        aria-label="Remove one"
+        aria-label={t.product.removeOne}
       >
         {isPending ? (
           <Loader className="w-4 h-4 animate-spin" />
@@ -81,7 +83,7 @@ const AddToCart = ({
         size="icon"
         type="button"
         onClick={handleAddToCart}
-        aria-label="Add one more"
+        aria-label={t.product.addOne}
       >
         {isPending ? (
           <Loader className="w-4 h-4 animate-spin" />
@@ -99,7 +101,7 @@ const AddToCart = ({
       disabled={isPending}
     >
       {isPending && <Loader className="h-4 w-4 animate-spin" />}
-      Add to cart
+      {t.product.addToCart}
     </Button>
   );
 };

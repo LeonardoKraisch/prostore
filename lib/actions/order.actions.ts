@@ -17,6 +17,7 @@ import { PAGE_SIZE } from "../constants";
 import { Prisma } from "@/lib/generated/prisma";
 import { markOrderAsPaid } from "@/lib/order-payment";
 import { requireAdmin, requireAuth } from "@/lib/auth-guard";
+import { tr } from "@/lib/i18n/server";
 
 export async function createOrder() {
   try {
@@ -30,21 +31,21 @@ export async function createOrder() {
     if (!cart || cart.items.length === 0) {
       return {
         success: false,
-        message: "Your cart is empty",
+        message: await tr("Your cart is empty"),
         redirectTo: "/cart",
       };
     }
     if (!user?.address) {
       return {
         success: false,
-        message: "No shipping address",
+        message: await tr("No shipping address"),
         redirectTo: "/shipping-address",
       };
     }
     if (!user?.paymentMethod) {
       return {
         success: false,
-        message: "No payment method",
+        message: await tr("No payment method"),
         redirectTo: "/payment-method",
       };
     }
@@ -88,12 +89,12 @@ export async function createOrder() {
     if (!insertedOrderId) throw new Error("Order not created");
     return {
       success: true,
-      message: "Order created",
+      message: await tr("Order created"),
       redirectTo: `/order/${insertedOrderId}`,
     };
   } catch (error) {
     if (isRedirectError(error)) throw error;
-    return { success: false, message: formatError(error) };
+    return { success: false, message: await tr(formatError(error)) };
   }
 }
 
@@ -112,7 +113,7 @@ export async function getOrderById(id: string) {
     return convertToPlainObject(order);
   } catch (error) {
     if (isRedirectError(error)) throw error;
-    return { success: false, message: formatError(error) };
+    return { success: false, message: await tr(formatError(error)) };
   }
 }
 
@@ -138,14 +139,14 @@ export async function createPayPalOrder(orderId: string) {
 
       return {
         success: true,
-        message: "Item order created successfully",
+        message: await tr("Item order created successfully"),
         data: paypalOrder.id,
       };
     } else {
       throw new Error("Order not found");
     }
   } catch (error) {
-    return { success: false, message: formatError(error) };
+    return { success: false, message: await tr(formatError(error)) };
   }
 }
 
@@ -185,10 +186,10 @@ export async function approvePayPalOrder(
     revalidatePath(`/order/${orderId}`);
     return {
       success: true,
-      message: "Payment completed successfully",
+      message: await tr("Payment completed successfully"),
     };
   } catch (error) {
-    return { success: false, message: formatError(error) };
+    return { success: false, message: await tr(formatError(error)) };
   }
 }
 
@@ -308,7 +309,7 @@ export async function getAllOrders({
       totalPages: Math.ceil(dataCount / limit),
     };
   } catch (error) {
-    return { success: false, message: formatError(error) };
+    return { success: false, message: await tr(formatError(error)) };
   }
 }
 
@@ -319,9 +320,9 @@ export async function deleteOrder(id: string) {
       where: { id },
     });
     revalidatePath("/admin/orders");
-    return { success: true, message: "Order deleted successfully" };
+    return { success: true, message: await tr("Order deleted successfully") };
   } catch (error) {
-    return { success: false, message: formatError(error) };
+    return { success: false, message: await tr(formatError(error)) };
   }
 }
 
@@ -330,9 +331,9 @@ export async function updateOrderToPaidCOD(orderId: string) {
     await requireAdmin();
     await markOrderAsPaid({ orderId });
     revalidatePath(`/order/${orderId}`);
-    return { success: true, message: "Order paid successfully" };
+    return { success: true, message: await tr("Order paid successfully") };
   } catch (error) {
-    return { success: false, message: formatError(error) };
+    return { success: false, message: await tr(formatError(error)) };
   }
 }
 
@@ -355,8 +356,8 @@ export async function deliverOrder(orderId: string) {
       },
     });
     revalidatePath(`/order/${orderId}`);
-    return { success: true, message: "Order delivered successfully" };
+    return { success: true, message: await tr("Order delivered successfully") };
   } catch (error) {
-    return { success: false, message: formatError(error) };
+    return { success: false, message: await tr(formatError(error)) };
   }
 }

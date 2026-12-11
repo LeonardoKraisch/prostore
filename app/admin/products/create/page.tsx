@@ -1,14 +1,14 @@
-import { Metadata } from "next";
 import ProductForm from "@/components/admin/product-form";
+import { pageTitle } from "@/lib/i18n/server";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata: Metadata = {
-  title: "Create Product",
-};
+export const generateMetadata = pageTitle("createProduct");
 
-const CreateProductPage = () => {
+const CreateProductPage = async () => {
+  const t = await getT();
   return (
     <div>
-      <h2 className="h2-bold">Create Product</h2>
+      <h2 className="h2-bold">{t.admin.createProduct}</h2>
       <ProductForm type="Create" />
     </div>
   );

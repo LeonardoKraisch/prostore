@@ -14,6 +14,7 @@ import { useState } from "react";
 import { useTransition } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
+import { useT } from "@/lib/i18n/client";
 
 const DeleteDialog = ({
   id,
@@ -24,6 +25,7 @@ const DeleteDialog = ({
 }) => {
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
+  const t = useT();
   const [isPending, startTransition] = useTransition();
 
   const handleDeleteClick = () => {
@@ -42,25 +44,25 @@ const DeleteDialog = ({
     <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger asChild>
         <Button size="sm" variant="destructive" className="ml-2">
-          Delete
+          {t.common.delete}
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+          <AlertDialogTitle>{t.deleteDialog.title}</AlertDialogTitle>
           <AlertDialogDescription>
-            This action cannot be undone.
+            {t.deleteDialog.text}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel>{t.common.cancel}</AlertDialogCancel>
           <Button
             variant="destructive"
             size="sm"
             disabled={isPending}
             onClick={handleDeleteClick}
           >
-            {isPending ? "Deleting..." : "Delete"}
+            {isPending ? t.common.deleting : t.common.delete}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

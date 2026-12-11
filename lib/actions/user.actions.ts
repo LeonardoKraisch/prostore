@@ -18,6 +18,7 @@ import { PAGE_SIZE } from "../constants";
 import { revalidatePath } from "next/cache";
 import { Prisma } from "../generated/prisma";
 import { requireAdmin } from "@/lib/auth-guard";
+import { tr } from "@/lib/i18n/server";
 
 // Nunca devolver o hash da senha para o cliente.
 const userPublicSelect = {
@@ -45,12 +46,12 @@ export async function signInWithCredentials(
 
     await signIn("credentials", user);
 
-    return { success: true, message: "Signed in successfully" };
+    return { success: true, message: await tr("Signed in successfully") };
   } catch (error) {
     if (error instanceof Error && error.message.includes("NEXT_REDIRECT")) {
       throw error;
     }
-    return { success: false, message: "Invalid email or password" };
+    return { success: false, message: await tr("Invalid email or password") };
   }
 }
 
@@ -84,12 +85,12 @@ export async function signUpUser(prevState: unknown, formData: FormData) {
       password: plainPassword,
     });
 
-    return { success: true, message: "User signed up successfully" };
+    return { success: true, message: await tr("User signed up successfully") };
   } catch (error) {
     if (error instanceof Error && error.message.includes("NEXT_REDIRECT")) {
       throw error;
     }
-    return { success: false, message: formatError(error) };
+    return { success: false, message: await tr(formatError(error)) };
   }
 }
 
@@ -129,9 +130,9 @@ export async function updateUserAddress(data: ShippingAddressProps) {
       data: { address },
     });
 
-    return { success: true, message: "Address updated successfully" };
+    return { success: true, message: await tr("Address updated successfully") };
   } catch (error) {
-    return { success: false, message: formatError(error) };
+    return { success: false, message: await tr(formatError(error)) };
   }
 }
 
@@ -156,9 +157,9 @@ export async function updateUserPaymentMethod(
       data: { paymentMethod: paymentMethod.type },
     });
 
-    return { success: true, message: "Payment method updated successfully" };
+    return { success: true, message: await tr("Payment method updated successfully") };
   } catch (error) {
-    return { success: false, message: formatError(error) };
+    return { success: false, message: await tr(formatError(error)) };
   }
 }
 
@@ -183,9 +184,9 @@ export async function updateProfile(data: z.infer<typeof updateProfileSchema>) {
       },
     });
 
-    return { success: true, message: "Profile updated successfully" };
+    return { success: true, message: await tr("Profile updated successfully") };
   } catch (error) {
-    return { success: false, message: formatError(error) };
+    return { success: false, message: await tr(formatError(error)) };
   }
 }
 
@@ -240,9 +241,9 @@ export async function deleteUser(id: string) {
     });
 
     revalidatePath("/admin/users");
-    return { success: true, message: "User deleted successfully" };
+    return { success: true, message: await tr("User deleted successfully") };
   } catch (error) {
-    return { success: false, message: formatError(error) };
+    return { success: false, message: await tr(formatError(error)) };
   }
 }
 
@@ -259,8 +260,8 @@ export async function updateUser(data: z.infer<typeof updateUserSchema>) {
     });
 
     revalidatePath("/admin/users");
-    return { success: true, message: "User updated successfully" };
+    return { success: true, message: await tr("User updated successfully") };
   } catch (error) {
-    return { success: false, message: formatError(error) };
+    return { success: false, message: await tr(formatError(error)) };
   }
 }

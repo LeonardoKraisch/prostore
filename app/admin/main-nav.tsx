@@ -4,31 +4,39 @@ import React from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { usePathname } from "next/navigation";
+import { useT } from "@/lib/i18n/client";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
 
 const links = [
   {
-    title: "Overview",
+    key: "admin.overview",
     href: "/admin/overview",
   },
   {
-    title: "Products",
+    key: "admin.products",
     href: "/admin/products",
   },
   {
-    title: "Orders",
+    key: "admin.orders",
     href: "/admin/orders",
   },
   {
-    title: "Users",
+    key: "admin.users",
     href: "/admin/users",
   },
 ];
+
+const label = (t: Dictionary, key: string) => {
+  const [group, item] = key.split(".") as [keyof Dictionary, string];
+  return (t[group] as Record<string, string>)[item];
+};
 
 const MainNav = ({
   className,
   ...props
 }: React.HTMLAttributes<HTMLElement>) => {
   const pathName = usePathname();
+  const t = useT();
 
   return (
     <nav
@@ -46,7 +54,7 @@ const MainNav = ({
               : "text-muted-foreground",
           )}
         >
-          {link.title}
+          {label(t, link.key)}
         </Link>
       ))}
     </nav>

@@ -2,6 +2,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "../ui/button";
 import { formUrlQuery } from "@/lib/utils";
+import { useT } from "@/lib/i18n/client";
 
 type PaginationProps = {
   page: number;
@@ -16,6 +17,7 @@ export const Pagination = ({
 }: PaginationProps) => {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const t = useT();
 
   const handleClick = (direction: "prev" | "next") => {
     const pageValue = direction === "prev" ? page - 1 : page + 1;
@@ -36,7 +38,7 @@ export const Pagination = ({
         disabled={page <= 1}
         onClick={() => handleClick("prev")}
       >
-        Previous
+        {t.common.previous}
       </Button>
       {page}
       <Button
@@ -46,7 +48,7 @@ export const Pagination = ({
         disabled={page >= totalPages}
         onClick={() => handleClick("next")}
       >
-        Next
+        {t.common.next}
       </Button>
     </div>
   );

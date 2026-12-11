@@ -25,6 +25,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { ControllerRenderProps, useForm } from "react-hook-form";
 import { z } from "zod";
+import { useT } from "@/lib/i18n/client";
 
 const UpdateUserForm = ({
   user,
@@ -33,6 +34,7 @@ const UpdateUserForm = ({
 }) => {
   const router = useRouter();
   const { toast } = useToast();
+  const t = useT();
 
   const form = useForm<z.infer<typeof updateUserSchema>>({
     resolver: zodResolver(updateUserSchema),
@@ -46,7 +48,7 @@ const UpdateUserForm = ({
       if (result.success) {
         toast({
           variant: "default",
-          title: "User updated successfully",
+          title: result.message || t.admin.userUpdated,
         });
         form.reset();
         router.push("/admin/users");
@@ -81,11 +83,11 @@ const UpdateUserForm = ({
               >;
             }) => (
               <FormItem className="w-full">
-                <FormLabel>Email</FormLabel>
+                <FormLabel>{t.common.email}</FormLabel>
                 <FormControl>
                   <Input
                     disabled={true}
-                    placeholder="Enter user email"
+                    placeholder={t.admin.enterUserEmail}
                     {...field}
                   />
                 </FormControl>
@@ -107,9 +109,9 @@ const UpdateUserForm = ({
               >;
             }) => (
               <FormItem className="w-full">
-                <FormLabel>Name</FormLabel>
+                <FormLabel>{t.common.name}</FormLabel>
                 <FormControl>
-                  <Input placeholder="Enter user name" {...field} />
+                  <Input placeholder={t.admin.enterUserName} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -129,21 +131,21 @@ const UpdateUserForm = ({
               >;
             }) => (
               <FormItem className="w-full">
-                <FormLabel>Role</FormLabel>
+                <FormLabel>{t.admin.role}</FormLabel>
                 <Select
                   onValueChange={field.onChange}
                   value={field.value.toString()}
                 >
                   <FormControl>
                     <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select a role" />
+                      <SelectValue placeholder={t.admin.selectRole} />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
                     {USER_ROLES.map((role) => {
                       return (
                         <SelectItem key={role} value={role}>
-                          {role.charAt(0).toUpperCase() + role.slice(1)}
+                          {t.admin.roles[role] ?? role}
                         </SelectItem>
                       );
                     })}
@@ -160,7 +162,7 @@ const UpdateUserForm = ({
             className="w-full"
             disabled={form.formState.isSubmitting}
           >
-            {form.formState.isSubmitting ? "Submitting..." : "Update User"}
+            {form.formState.isSubmitting ? t.common.submitting : t.admin.updateUser}
           </Button>
         </div>
       </form>

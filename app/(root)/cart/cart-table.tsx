@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 
 import { CartProps } from "@/types";
 import { formatCurrency } from "@/lib/utils";
+import { useT } from "@/lib/i18n/client";
+import { fmt } from "@/lib/i18n/dictionaries";
 
 const FREE_SHIPPING_THRESHOLD = 100;
 
@@ -17,6 +19,7 @@ const CartTable = ({ cart }: { cart?: CartProps }) => {
   const router = useRouter();
   const { toast } = useToast();
   const [isPending, startTransition] = useTransition();
+  const t = useT();
 
   const itemCount = cart?.items.reduce((a, c) => a + c.quantity, 0) ?? 0;
   const itemsPrice = Number(cart?.itemsPrice ?? 0);
@@ -36,12 +39,12 @@ const CartTable = ({ cart }: { cart?: CartProps }) => {
   if (!cart || cart.items.length === 0) {
     return (
       <div className="py-20 text-center">
-        <h1 className="h2-bold">Your cart is empty</h1>
+        <h1 className="h2-bold">{t.cart.empty}</h1>
         <p className="mt-2 text-muted-foreground">
-          Find a shirt you like and add it here.
+          {t.cart.emptyText}
         </p>
         <Button asChild className="mt-6" size="lg">
-          <Link href="/search">Browse products</Link>
+          <Link href="/search">{t.cart.browse}</Link>
         </Button>
       </div>
     );
@@ -49,9 +52,9 @@ const CartTable = ({ cart }: { cart?: CartProps }) => {
 
   return (
     <div>
-      <h1 className="h2-bold py-4">Your cart</h1>
+      <h1 className="h2-bold py-4">{t.cart.title}</h1>
       <div className="grid gap-10 lg:grid-cols-[1fr_340px]">
-        <ul className="divide-y border-y" aria-label="Cart items">
+        <ul className="divide-y border-y" aria-label={t.cart.items}>
           {cart.items.map((item) => (
             <li key={item.slug} className="flex gap-4 py-5">
               <Link
@@ -75,7 +78,7 @@ const CartTable = ({ cart }: { cart?: CartProps }) => {
                     {item.name}
                   </Link>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    {formatCurrency(item.price)} each
+                    {fmt(t.cart.each, { price: formatCurrency(item.price) })}
                   </p>
                 </div>
                 <div className="flex items-center justify-between gap-6 sm:justify-end">
@@ -85,7 +88,7 @@ const CartTable = ({ cart }: { cart?: CartProps }) => {
                       variant="outline"
                       size="icon"
                       type="button"
-                      aria-label={`Remove one ${item.name}`}
+                      aria-label={fmt(t.cart.removeOne, { name: item.name })}
                       onClick={() =>
                         changeQuantity(() => removeItemFromCart(item.productId))
                       }
@@ -98,7 +101,7 @@ const CartTable = ({ cart }: { cart?: CartProps }) => {
                     </Button>
                     <span
                       className="min-w-6 text-center font-medium"
-                      aria-label={`Quantity ${item.quantity}`}
+                      aria-label={fmt(t.cart.quantity, { n: item.quantity })}
                     >
                       {item.quantity}
                     </span>
@@ -107,7 +110,7 @@ const CartTable = ({ cart }: { cart?: CartProps }) => {
                       variant="outline"
                       size="icon"
                       type="button"
-                      aria-label={`Add one more ${item.name}`}
+                      aria-label={fmt(t.cart.addOne, { name: item.name })}
                       onClick={() => changeQuantity(() => addItemToCart(item))}
                     >
                       {isPending ? (
@@ -127,31 +130,35 @@ const CartTable = ({ cart }: { cart?: CartProps }) => {
         </ul>
 
         <aside className="h-fit rounded-md bg-card p-6 ring-1 ring-border">
-          <h2 className="font-display text-lg font-semibold">Order summary</h2>
+          <h2 className="font-display text-lg font-semibold">{t.cart.summary}</h2>
           <dl className="mt-4 space-y-2 text-sm">
             <div className="flex justify-between">
               <dt className="text-muted-foreground">
-                Subtotal ({itemCount} {itemCount === 1 ? "item" : "items"})
+                {fmt(t.cart.subtotal, {
+                  count: itemCount,
+                  unit: itemCount === 1 ? t.cart.unitOne : t.cart.unitMany,
+                })}
               </dt>
               <dd className="font-medium">{formatCurrency(cart.itemsPrice)}</dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-muted-foreground">Shipping</dt>
+              <dt className="text-muted-foreground">{t.common.shipping}</dt>
               <dd className="font-medium">
                 {missingForFreeShipping === 0
-                  ? "Free"
+                  ? t.common.free
                   : formatCurrency(cart.shippingPrice)}
               </dd>
             </div>
           </dl>
           {missingForFreeShipping > 0 && (
             <p className="mt-4 rounded bg-secondary px-3 py-2 text-sm text-secondary-foreground">
-              Add {formatCurrency(missingForFreeShipping)} more for free
-              shipping.
+              {fmt(t.cart.addMore, {
+                amount: formatCurrency(missingForFreeShipping),
+              })}
             </p>
           )}
           <p className="mt-4 text-xs text-muted-foreground">
-            Taxes are calculated at checkout.
+            {t.cart.taxes}
           </p>
           <Button
             className="mt-6 w-full"
@@ -162,7 +169,7 @@ const CartTable = ({ cart }: { cart?: CartProps }) => {
             }
           >
             {isPending && <Loader className="size-4 animate-spin" />}
-            Go to checkout
+            {t.cart.checkout}
           </Button>
         </aside>
       </div>

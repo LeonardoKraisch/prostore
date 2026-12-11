@@ -8,6 +8,7 @@ import { insertProductSchema, updateProductSchema } from "../validators";
 import z from "zod";
 import { Prisma } from "../generated/prisma";
 import { requireAdmin } from "@/lib/auth-guard";
+import { tr } from "@/lib/i18n/server";
 
 export async function getLatestProducts() {
   const data = await prisma.product.findMany({
@@ -128,9 +129,9 @@ export async function deleteProduct(id: string) {
       where: { id },
     });
     revalidatePath("/admin/products");
-    return { success: true, message: "Product deleted successfully" };
+    return { success: true, message: await tr("Product deleted successfully") };
   } catch (error) {
-    return { success: false, message: formatError(error) };
+    return { success: false, message: await tr(formatError(error)) };
   }
 }
 
@@ -141,9 +142,9 @@ export async function createProduct(data: z.infer<typeof insertProductSchema>) {
 
     await prisma.product.create({ data: product });
     revalidatePath("/admin/products");
-    return { success: true, message: "Product created successfully" };
+    return { success: true, message: await tr("Product created successfully") };
   } catch (error) {
-    return { success: false, message: formatError(error) };
+    return { success: false, message: await tr(formatError(error)) };
   }
 }
 
@@ -165,9 +166,9 @@ export async function updateProduct(data: z.infer<typeof updateProductSchema>) {
       data: product,
     });
     revalidatePath("/admin/products");
-    return { success: true, message: "Product updated successfully" };
+    return { success: true, message: await tr("Product updated successfully") };
   } catch (error) {
-    return { success: false, message: formatError(error) };
+    return { success: false, message: await tr(formatError(error)) };
   }
 }
 

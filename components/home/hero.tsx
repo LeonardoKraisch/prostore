@@ -3,28 +3,29 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ProductProps } from "@/types";
 import { formatCurrency } from "@/lib/utils";
+import { getT } from "@/lib/i18n/server";
 
-const Hero = ({ product }: { product?: ProductProps }) => {
+const Hero = async ({ product }: { product?: ProductProps }) => {
+  const t = await getT();
   return (
     <section className="grid items-center gap-10 py-8 md:grid-cols-2 md:py-14">
       <div className="max-w-xl">
         <h1 className="font-display text-5xl font-bold leading-[0.95] tracking-tight text-primary sm:text-6xl lg:text-7xl">
-          Shirts that fit the whole week.
+          {t.home.heroTitle}
         </h1>
         <p className="mt-6 max-w-md text-lg leading-relaxed text-muted-foreground">
-          Oxford, poplin and stretch cotton, from the office to the weekend.
-          Free shipping on orders over R$100.
+          {t.home.heroText}
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Button asChild size="lg">
             <Link
               href={`/search?category=${encodeURIComponent("Shirts")}`}
             >
-              Shop shirts
+              {t.home.shopShirts}
             </Link>
           </Button>
           <Button asChild size="lg" variant="outline">
-            <Link href="/search">Browse all products</Link>
+            <Link href="/search">{t.home.browseAll}</Link>
           </Button>
         </div>
       </div>

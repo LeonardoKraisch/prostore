@@ -1,4 +1,3 @@
-import { Metadata } from "next";
 import { getAllUsers, deleteUser } from "@/lib/actions/user.actions";
 import Pagination from "@/components/shared/pagination";
 import {
@@ -14,27 +13,28 @@ import { Button } from "@/components/ui/button";
 import DeleteDialog from "@/components/shared/delete-dialog";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
+import { pageTitle } from "@/lib/i18n/server";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata: Metadata = {
-  title: "Admin Users",
-};
+export const generateMetadata = pageTitle("adminUsers");
 
 const AdminUserPage = async (props: {
   searchParams: Promise<{ page: string; query: string }>;
 }) => {
   const { page = "1", query: searchText } = await props.searchParams;
+  const t = await getT();
   const users = await getAllUsers({ page: Number(page), query: searchText });
 
   return (
     <div className="space-y-2">
       <div className="flex items-center gap-3">
-        <h1 className="h2-bold">Users</h1>
+        <h1 className="h2-bold">{t.admin.users}</h1>
         {searchText && (
           <div>
-            Filtered by <i>&quot;{searchText}&quot;</i>{" "}
+            {t.common.filteredBy} <i>&quot;{searchText}&quot;</i>{" "}
             <Link href={"/admin/users"}>
               <Button variant="outline" size="sm">
-                Clear filter
+                {t.common.clearFilter}
               </Button>
             </Link>
           </div>
@@ -44,11 +44,11 @@ const AdminUserPage = async (props: {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>ID</TableHead>
-              <TableHead>Name</TableHead>
-              <TableHead>Email</TableHead>
-              <TableHead>Role</TableHead>
-              <TableHead>Actions</TableHead>
+              <TableHead>{t.common.id}</TableHead>
+              <TableHead>{t.common.name}</TableHead>
+              <TableHead>{t.common.email}</TableHead>
+              <TableHead>{t.admin.role}</TableHead>
+              <TableHead>{t.common.actions}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -59,9 +59,9 @@ const AdminUserPage = async (props: {
                 <TableCell>{user.email}</TableCell>
                 <TableCell>
                   {user.role === "admin" ? (
-                    <Badge variant="destructive">Admin</Badge>
+                    <Badge variant="destructive">{t.admin.roles.admin}</Badge>
                   ) : (
-                    <Badge variant="secondary">User</Badge>
+                    <Badge variant="secondary">{t.admin.roles.user}</Badge>
                   )}
                 </TableCell>
                 <TableCell>
@@ -70,7 +70,7 @@ const AdminUserPage = async (props: {
                       className="text-blue-500 hover:underline"
                       href={`/admin/users/${user.id}`}
                     >
-                      Edit
+                      {t.common.edit}
                     </Link>
                   </Button>
                   <DeleteDialog id={user.id} action={deleteUser} />

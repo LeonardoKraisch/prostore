@@ -84,36 +84,43 @@ export function formatId(id: string) {
   return `..${id.substring(id.length - 6)}`;
 }
 
-export const formatDateTime = (dateString: Date) => {
+/** Datas no formato do idioma da tela (en-US por padrão). */
+export const formatDateTime = (dateString: Date, locale: "en" | "pt" = "en") => {
+  const tag = locale === "pt" ? "pt-BR" : "en-US";
+  // Fuso fixo da loja: servidor (UTC na Vercel) e navegador mostram a mesma hora.
+  const timeZone = "America/Sao_Paulo";
   const dateTimeOptions: Intl.DateTimeFormatOptions = {
     month: "short", // abbreviated month name (e.g., 'Oct')
     year: "numeric", // abbreviated month name (e.g., 'Oct')
     day: "numeric", // numeric day of the month (e.g., '25')
     hour: "numeric", // numeric hour (e.g., '8')
     minute: "numeric", // numeric minute (e.g., '30')
-    hour12: true, // use 12-hour clock (true) or 24-hour clock (false)
+    hour12: locale === "en",
+    timeZone,
   };
   const dateOptions: Intl.DateTimeFormatOptions = {
     weekday: "short", // abbreviated weekday name (e.g., 'Mon')
     month: "short", // abbreviated month name (e.g., 'Oct')
     year: "numeric", // numeric year (e.g., '2023')
     day: "numeric", // numeric day of the month (e.g., '25')
+    timeZone,
   };
   const timeOptions: Intl.DateTimeFormatOptions = {
     hour: "numeric", // numeric hour (e.g., '8')
     minute: "numeric", // numeric minute (e.g., '30')
-    hour12: true, // use 12-hour clock (true) or 24-hour clock (false)
+    hour12: locale === "en",
+    timeZone,
   };
   const formattedDateTime: string = new Date(dateString).toLocaleString(
-    "en-US",
+    tag,
     dateTimeOptions,
   );
   const formattedDate: string = new Date(dateString).toLocaleString(
-    "en-US",
+    tag,
     dateOptions,
   );
   const formattedTime: string = new Date(dateString).toLocaleString(
-    "en-US",
+    tag,
     timeOptions,
   );
   return {

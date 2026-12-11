@@ -2,6 +2,8 @@
 import { useState } from "react";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
+import { useT } from "@/lib/i18n/client";
+import { fmt } from "@/lib/i18n/dictionaries";
 
 const ProductImages = ({
   images,
@@ -10,6 +12,7 @@ const ProductImages = ({
   images: string[];
   name: string;
 }) => {
+  const t = useT();
   const [current, setCurrent] = useState(0);
 
   return (
@@ -26,14 +29,14 @@ const ProductImages = ({
         />
       </div>
       {images.length > 1 && (
-        <div className="flex gap-3" role="list" aria-label="Product photos">
+        <div className="flex gap-3" role="list" aria-label={t.product.photos}>
           {images.map((image, index) => (
             <button
               key={image}
               type="button"
               role="listitem"
               onClick={() => setCurrent(index)}
-              aria-label={`Show photo ${index + 1} of ${images.length}`}
+              aria-label={fmt(t.product.showPhoto, { n: index + 1, total: images.length })}
               aria-current={current === index}
               className={cn(
                 "overflow-hidden rounded photo-panel ring-offset-2 ring-offset-background transition-shadow",

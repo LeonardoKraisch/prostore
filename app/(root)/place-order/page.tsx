@@ -6,7 +6,6 @@ import { getMyCart } from "@/lib/actions/cart.actions";
 import { getUserById } from "@/lib/actions/user.actions";
 import { ShippingAddressProps } from "@/types";
 import Link from "next/link";
-import { Metadata } from "next";
 import { redirect } from "next/navigation";
 import {
   Table,
@@ -19,10 +18,10 @@ import {
 import Image from "next/image";
 import { formatCurrency } from "@/lib/utils";
 import PlaceOrderForm from "./place-order-form";
+import { pageTitle } from "@/lib/i18n/server";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata: Metadata = {
-  title: "Place Order",
-};
+export const generateMetadata = pageTitle("placeOrder");
 
 const PlaceOrderPage = async () => {
   const cart = await getMyCart();
@@ -30,7 +29,7 @@ const PlaceOrderPage = async () => {
   const userId = session?.user?.id;
 
   if (!userId) {
-    throw new Error("User not found");
+    redirect("/sign-in");
   }
   const user = await getUserById(userId);
 
@@ -44,16 +43,17 @@ const PlaceOrderPage = async () => {
     redirect("/payment-method");
   }
   const userAddress = user.address as ShippingAddressProps;
+  const t = await getT();
 
   return (
     <div>
       <CheckoutSteps current={3} />
-      <h1 className="py-4 text-2xl">Place Order</h1>
+      <h1 className="py-4 text-2xl">{t.checkout.placeOrder}</h1>
       <div className="grid md:grid-cols-3 md:gap-5">
         <div className="md:col-span-2 overflow-x-auto space-y-4">
           <Card>
             <CardContent className="p-4 gap-4">
-              <h2 className="text-xl pb-4">Shipping Address</h2>
+              <h2 className="text-xl pb-4">{t.checkout.shippingTitle}</h2>
               <p>{userAddress.fullName}</p>
               <p>
                 {userAddress.streetAddress}, {userAddress.city}{" "}
@@ -61,18 +61,18 @@ const PlaceOrderPage = async () => {
               </p>
               <div className="mt-3">
                 <Link href="/shipping-address">
-                  <Button variant="outline">Edit</Button>
+                  <Button variant="outline">{t.common.edit}</Button>
                 </Link>
               </div>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="p-4 gap-4">
-              <h2 className="text-xl pb-4">Payment Method</h2>
-              <p>{user.paymentMethod}</p>
+              <h2 className="text-xl pb-4">{t.checkout.paymentTitle}</h2>
+              <p>{t.checkout.methods[user.paymentMethod] ?? user.paymentMethod}</p>
               <div className="mt-3">
                 <Link href="/payment-method">
-                  <Button variant="outline">Edit</Button>
+                  <Button variant="outline">{t.common.edit}</Button>
                 </Link>
               </div>
             </CardContent>
@@ -80,13 +80,13 @@ const PlaceOrderPage = async () => {
 
           <Card>
             <CardContent className="p-4 gap-4">
-              <h2 className="text-xl pb-4">Order Items</h2>
+              <h2 className="text-xl pb-4">{t.checkout.orderItems}</h2>
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Item</TableHead>
-                    <TableHead>Quantity</TableHead>
-                    <TableHead>Price</TableHead>
+                    <TableHead>{t.common.item}</TableHead>
+                    <TableHead>{t.common.quantity}</TableHead>
+                    <TableHead>{t.common.price}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -111,7 +111,7 @@ const PlaceOrderPage = async () => {
                         <span className="px-2">{item.quantity}</span>
                       </TableCell>
                       <TableCell className="px-2 text-right">
-                        <span>${item.price}</span>
+                        <span>{formatCurrency(item.price)}</span>
                       </TableCell>
                     </TableRow>
                   ))}
@@ -124,19 +124,19 @@ const PlaceOrderPage = async () => {
           <Card>
             <CardContent className="p-4 gap-4 space-y-4">
               <div className="flex justify-between">
-                <div>Items</div>
+                <div>{t.common.items}</div>
                 <div>{formatCurrency(cart.itemsPrice)}</div>
               </div>
               <div className="flex justify-between">
-                <div>Tax</div>
+                <div>{t.common.tax}</div>
                 <div>{formatCurrency(cart.taxPrice)}</div>
               </div>
               <div className="flex justify-between">
-                <div>Shipping</div>
+                <div>{t.common.shipping}</div>
                 <div>{formatCurrency(cart.shippingPrice)}</div>
               </div>
               <div className="flex justify-between">
-                <div>Total</div>
+                <div>{t.common.total}</div>
                 <div>{formatCurrency(cart.totalPrice)}</div>
               </div>
               <PlaceOrderForm />

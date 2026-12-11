@@ -20,6 +20,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Loader } from "lucide-react";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { useT } from "@/lib/i18n/client";
 
 const PaymentMethodForm = ({
   preferredPaymentMethod,
@@ -29,6 +30,7 @@ const PaymentMethodForm = ({
   const router = useRouter();
   const { toast } = useToast();
   const [isPending, startTransition] = useTransition();
+  const t = useT();
 
   const form = useForm<z.infer<typeof paymentMethodSchema>>({
     resolver: zodResolver(paymentMethodSchema),
@@ -59,9 +61,9 @@ const PaymentMethodForm = ({
   return (
     <div>
       <div className="max-w-md mx-auto space-y-4">
-        <h1 className="h2-bold mt-4">Payment Method</h1>
+        <h1 className="h2-bold mt-4">{t.checkout.paymentTitle}</h1>
         <p className="text-sm text-muted-foreground">
-          Please select a payment method
+          {t.checkout.paymentText}
         </p>
         <Form {...form}>
           <form
@@ -91,7 +93,7 @@ const PaymentMethodForm = ({
                                 <RadioGroupItem value={method} />
                               </FormControl>
                               <FormLabel className="font-normal">
-                                {method}
+                                {t.checkout.methods[method] ?? method}
                               </FormLabel>
                             </FormItem>
                           ))}
@@ -111,7 +113,7 @@ const PaymentMethodForm = ({
                 ) : (
                   <ArrowRight className="h-4 w-4" />
                 )}
-                Continue
+                {t.common.continue}
               </Button>
             </div>
           </form>

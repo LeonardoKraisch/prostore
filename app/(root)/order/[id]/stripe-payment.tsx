@@ -11,6 +11,8 @@ import { FormEvent, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { formatCurrency } from "@/lib/utils";
 import { SERVER_URL } from "@/lib/constants";
+import { useLocale, useT } from "@/lib/i18n/client";
+import { fmt } from "@/lib/i18n/dictionaries";
 
 const StripePayment = ({
   priceInCents,
@@ -26,6 +28,8 @@ const StripePayment = ({
   );
 
   const { theme, systemTheme } = useTheme();
+  const t = useT();
+  const locale = useLocale();
 
   const StripeForm = () => {
     const stripe = useStripe();
@@ -52,9 +56,9 @@ const StripePayment = ({
             error?.type === "card_error" ||
             error?.type === "validation_error"
           ) {
-            setErrorMessage(error?.message ?? "An unknown error occurred");
+            setErrorMessage(error?.message ?? t.order.unknownError);
           } else {
-            setErrorMessage("An unknown error occurred");
+            setErrorMessage(t.order.unknownError);
           }
         })
         .finally(() => setIsLoading(false));
@@ -62,7 +66,7 @@ const StripePayment = ({
 
     return (
       <form className="space-y-4" onSubmit={handleSubmit}>
-        <div className="text-xl">Stripe Checkout</div>
+        <div className="text-xl">{t.order.stripeCheckout}</div>
         {errorMessage && <div className="text-destructive">{errorMessage}</div>}
         <PaymentElement />
         <div>
@@ -76,8 +80,8 @@ const StripePayment = ({
           disabled={stripe == null || elements == null || isLoading}
         >
           {isLoading
-            ? "Purchasing..."
-            : `Purchase ${formatCurrency(priceInCents / 100)}`}
+            ? t.order.purchasing
+            : fmt(t.order.purchase, { amount: formatCurrency(priceInCents / 100) })}
         </Button>
       </form>
     );
@@ -87,6 +91,7 @@ const StripePayment = ({
       stripe={stripePromise}
       options={{
         clientSecret,
+        locale: locale === "pt" ? "pt-BR" : "en",
         appearance: {
           theme:
             theme === "dark"

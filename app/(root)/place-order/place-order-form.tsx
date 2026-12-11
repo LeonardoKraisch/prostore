@@ -5,9 +5,11 @@ import { useRouter } from "next/navigation";
 import { createOrder } from "@/lib/actions/order.actions";
 import { Button } from "@/components/ui/button";
 import { Check, Loader } from "lucide-react";
+import { useT } from "@/lib/i18n/client";
 
 const PlaceOrderForm = () => {
   const router = useRouter();
+  const t = useT();
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -26,7 +28,7 @@ const PlaceOrderForm = () => {
         ) : (
           <Check className="w-4 h-4" />
         )}{" "}
-        Place Order
+        {t.checkout.placeOrder}
       </Button>
     );
   };

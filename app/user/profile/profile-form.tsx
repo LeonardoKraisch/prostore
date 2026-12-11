@@ -16,6 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { updateProfile } from "@/lib/actions/user.actions";
+import { useT } from "@/lib/i18n/client";
 
 export const ProfileForm = () => {
   const { data: session, update } = useSession();
@@ -28,6 +29,7 @@ export const ProfileForm = () => {
   });
 
   const { toast } = useToast();
+  const t = useT();
 
   const onSubmit = async (values: z.infer<typeof updateProfileSchema>) => {
     const res = await updateProfile(values);
@@ -63,9 +65,9 @@ export const ProfileForm = () => {
             name="name"
             render={({ field }) => (
               <FormItem className="w-full">
-                <FormLabel>Name</FormLabel>
+                <FormLabel>{t.common.name}</FormLabel>
                 <FormControl>
-                  <Input placeholder="Name" {...field} />
+                  <Input placeholder={t.common.name} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -76,9 +78,9 @@ export const ProfileForm = () => {
             name="email"
             render={({ field }) => (
               <FormItem className="w-full">
-                <FormLabel>Email</FormLabel>
+                <FormLabel>{t.common.email}</FormLabel>
                 <FormControl>
-                  <Input placeholder="Email" {...field} disabled />
+                  <Input placeholder={t.common.email} {...field} disabled />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -86,7 +88,7 @@ export const ProfileForm = () => {
           />
         </div>
         <Button type="submit" disabled={form.formState.isSubmitting}>
-          {form.formState.isSubmitting ? "Updating..." : "Update Profile"}
+          {form.formState.isSubmitting ? t.user.updating : t.user.update}
         </Button>
       </form>
     </Form>

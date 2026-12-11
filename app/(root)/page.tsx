@@ -7,6 +7,7 @@ import {
 import IconBoxes from "@/components/icon-boxes";
 import Hero from "@/components/home/hero";
 import CategoryShowcase from "@/components/home/category-showcase";
+import { getT } from "@/lib/i18n/server";
 
 const Homepage = async () => {
   const [latestProducts, featuredProducts, categories] = await Promise.all([
@@ -15,6 +16,7 @@ const Homepage = async () => {
     getCategoryShowcase(),
   ]);
 
+  const t = await getT();
   const heroProduct = featuredProducts[0] ?? latestProducts[0];
 
   return (
@@ -22,7 +24,7 @@ const Homepage = async () => {
       <Hero product={heroProduct} />
       <ProductList
         data={latestProducts}
-        title="New arrivals"
+        title={t.home.newArrivals}
         viewAllHref="/search"
       />
       <CategoryShowcase categories={categories} />

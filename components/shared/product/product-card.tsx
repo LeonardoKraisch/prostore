@@ -3,14 +3,16 @@ import Image from "next/image";
 import { ProductProps } from "@/types";
 import { formatCurrency } from "@/lib/utils";
 import Rating from "./reviews";
+import { getT } from "@/lib/i18n/server";
 
-const ProductCard = ({
+const ProductCard = async ({
   product,
   priority = false,
 }: {
   product: ProductProps;
   priority?: boolean;
 }) => {
+  const t = await getT();
   const inStock = product.stock > 0;
 
   return (
@@ -34,7 +36,7 @@ const ProductCard = ({
             {product.brand}
           </span>
           <span className="font-display text-base font-semibold leading-tight">
-            {inStock ? formatCurrency(product.price) : "Sold out"}
+            {inStock ? formatCurrency(product.price) : t.product.soldOut}
           </span>
         </span>
       </Link>
@@ -51,7 +53,7 @@ const ProductCard = ({
           <Rating value={Number(product.rating)} size="sm" />
           <span>
             {product.numReviews}{" "}
-            {product.numReviews === 1 ? "review" : "reviews"}
+            {product.numReviews === 1 ? t.product.review : t.product.reviews}
           </span>
         </div>
       </div>

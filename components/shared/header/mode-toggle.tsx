@@ -11,10 +11,12 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useTheme } from "next-themes";
 import { SunIcon, MoonIcon, SunMoon } from "lucide-react";
+import { useT } from "@/lib/i18n/client";
 
 const ModeToggle = () => {
   const [mounted, setMounted] = useState(false);
   const { theme, setTheme } = useTheme();
+  const t = useT();
 
   useEffect(() => {
     setMounted(true);
@@ -30,6 +32,7 @@ const ModeToggle = () => {
         <Button
           variant="ghost"
           className="focus-visible:ring-0 focus-visible:ring-offset-0"
+          aria-label={t.header.theme}
         >
           {theme === "system" ? (
             <SunMoon />
@@ -41,25 +44,25 @@ const ModeToggle = () => {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuLabel>Theme</DropdownMenuLabel>
+        <DropdownMenuLabel>{t.header.theme}</DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuCheckboxItem
           checked={theme === "light"}
           onClick={() => setTheme("light")}
         >
-          Light
+          {t.header.light}
         </DropdownMenuCheckboxItem>
         <DropdownMenuCheckboxItem
           checked={theme === "dark"}
           onClick={() => setTheme("dark")}
         >
-          Dark
+          {t.header.dark}
         </DropdownMenuCheckboxItem>
         <DropdownMenuCheckboxItem
           checked={theme === "system"}
           onClick={() => setTheme("system")}
         >
-          System
+          {t.header.system}
         </DropdownMenuCheckboxItem>
       </DropdownMenuContent>
     </DropdownMenu>

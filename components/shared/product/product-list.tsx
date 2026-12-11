@@ -1,8 +1,9 @@
 import Link from "next/link";
 import ProductCard from "./product-card";
 import { ProductProps } from "@/types/index";
+import { getT } from "@/lib/i18n/server";
 
-const ProductList = ({
+const ProductList = async ({
   data,
   title,
   limit,
@@ -13,6 +14,7 @@ const ProductList = ({
   limit?: number;
   viewAllHref?: string;
 }) => {
+  const t = await getT();
   const limitedData = limit ? data.slice(0, limit) : data;
 
   return (
@@ -25,7 +27,7 @@ const ProductList = ({
               href={viewAllHref}
               className="text-sm font-medium text-primary underline-offset-4 hover:underline"
             >
-              View all products
+              {t.home.viewAll}
             </Link>
           )}
         </div>
@@ -42,7 +44,7 @@ const ProductList = ({
         </div>
       ) : (
         <p className="text-muted-foreground">
-          No products yet. Check back soon.
+          {t.home.noProducts}
         </p>
       )}
     </section>

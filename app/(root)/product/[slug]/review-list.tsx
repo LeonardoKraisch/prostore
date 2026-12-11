@@ -14,6 +14,7 @@ import {
 import { Calendar, User } from "lucide-react";
 import { formatDateTime } from "@/lib/utils";
 import Rating from "@/components/shared/product/reviews";
+import { useLocale, useT } from "@/lib/i18n/client";
 
 const ReviewList = ({
   userId,
@@ -25,6 +26,9 @@ const ReviewList = ({
   productSlug: string;
 }) => {
   const [reviews, setReviews] = useState<ReviewProps[]>([]);
+  const t = useT();
+  const locale = useLocale();
+  const [beforeLink, afterLink] = t.product.signInToReview.split("{link}");
 
   useEffect(() => {
     const fetchReviews = async () => {
@@ -41,7 +45,7 @@ const ReviewList = ({
 
   return (
     <div className="space-y-4">
-      {reviews.length === 0 && <div> No reviews yet</div>}
+      {reviews.length === 0 && <div>{t.product.noReviews}</div>}
       {userId ? (
         <ReviewForm
           userId={userId}
@@ -50,14 +54,14 @@ const ReviewList = ({
         />
       ) : (
         <div>
-          Please
+          {beforeLink}
           <Link
             href={`/sign-in?callbackUrl=/product/${productSlug}`}
-            className="text-blue-700 px-2"
+            className="text-blue-700 underline-offset-4 hover:underline"
           >
-            sign in
+            {t.product.signInLink}
           </Link>
-          to review this product
+          {afterLink}
         </div>
       )}
       <div className="flex flex-col gap-3">
@@ -74,11 +78,11 @@ const ReviewList = ({
                 <Rating value={review.rating} />
                 <div className="flex items-center">
                   <User className="mr-1 h-3 w-3" />
-                  {review.user ? review.user.name : "Deleted User"}
+                  {review.user ? review.user.name : t.common.deletedUser}
                 </div>
                 <div className="flex items-center">
                   <Calendar className="mr-1 h-3 w-3" />
-                  {formatDateTime(review.createdAt).dateTime}
+                  {formatDateTime(review.createdAt, locale).dateTime}
                 </div>
               </div>
             </CardContent>

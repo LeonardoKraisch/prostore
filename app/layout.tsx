@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { Bricolage_Grotesque } from "next/font/google";
 import "../assets/styles/globals.css";
-import { APP_DESCRIPTION, APP_NAME, SERVER_URL } from "@/lib/constants";
+import { APP_NAME, SERVER_URL } from "@/lib/constants";
 import { ThemeProvider } from "next-themes";
 import { Toaster } from "@/components/ui/toaster";
 import DemoBanner from "@/components/shared/demo-banner";
+import { getLocale, getT } from "@/lib/i18n/server";
+import { I18nProvider } from "@/lib/i18n/client";
 
 const inter = localFont({
   src: [
@@ -24,29 +26,33 @@ const display = Bricolage_Grotesque({
   display: "swap",
 });
 
-export const metadata: Metadata = {
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return {
   title: {
     template: `%s | ${APP_NAME}`,
     default: APP_NAME,
   },
-  description: `${APP_DESCRIPTION}`,
+  description: t.meta.description,
   metadataBase: new URL(SERVER_URL),
   openGraph: {
     type: "website",
     siteName: APP_NAME,
     title: APP_NAME,
-    description: APP_DESCRIPTION,
+    description: t.meta.description,
     url: SERVER_URL,
   },
-};
+  };
+}
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const locale = await getLocale();
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={locale === "pt" ? "pt-BR" : "en"} suppressHydrationWarning>
       <body className={`${inter.variable} ${display.variable} antialiased`}>
         <ThemeProvider
           attribute="class"
@@ -54,9 +60,11 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <DemoBanner />
-          {children}
-          <Toaster />
+          <I18nProvider locale={locale}>
+            <DemoBanner />
+            {children}
+            <Toaster />
+          </I18nProvider>
         </ThemeProvider>
       </body>
     </html>

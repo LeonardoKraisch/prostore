@@ -2,8 +2,11 @@ import Link from "next/link";
 import { ShoppingBag } from "lucide-react";
 import { getMyCart } from "@/lib/actions/cart.actions";
 import { Button } from "@/components/ui/button";
+import { getT } from "@/lib/i18n/server";
+import { fmt } from "@/lib/i18n/dictionaries";
 
 const CartButton = async () => {
+  const t = await getT();
   let count = 0;
   try {
     const cart = await getMyCart();
@@ -16,7 +19,7 @@ const CartButton = async () => {
     <Button asChild variant="ghost" size="icon" className="relative">
       <Link
         href="/cart"
-        aria-label={count > 0 ? `Cart, ${count} items` : "Cart"}
+        aria-label={count > 0 ? fmt(t.header.cartWithItems, { count }) : t.header.cart}
       >
         <ShoppingBag className="size-5" />
         {count > 0 && (

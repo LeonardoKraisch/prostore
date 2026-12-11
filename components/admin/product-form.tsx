@@ -30,6 +30,8 @@ import { UploadButton } from "@/lib/uploadthing";
 import { Card, CardContent } from "../ui/card";
 import Image from "next/image";
 import { Checkbox } from "../ui/checkbox";
+import { useT } from "@/lib/i18n/client";
+import { fmt } from "@/lib/i18n/dictionaries";
 
 const ProductForm = ({
   type,
@@ -42,6 +44,7 @@ const ProductForm = ({
 }) => {
   const router = useRouter();
   const { toast } = useToast();
+  const t = useT();
   const form = useForm<z.infer<typeof insertProductSchema>>({
     resolver: (type === "Update"
       ? zodResolver(updateProductSchema)
@@ -103,9 +106,7 @@ const ProductForm = ({
     <Form {...form}>
       <form
         method="POST"
-        onSubmit={form.handleSubmit(onSubmit, (errors) =>
-          console.log("Erros de Validação Zod:", errors),
-        )}
+        onSubmit={form.handleSubmit(onSubmit)}
         className="space-y-8"
       >
         <div className="flex flex-col md:flex-row gap-5">
@@ -121,9 +122,9 @@ const ProductForm = ({
               >;
             }) => (
               <FormItem className="w-full">
-                <FormLabel>Name</FormLabel>
+                <FormLabel>{t.common.name}</FormLabel>
                 <FormControl>
-                  <Input placeholder="Enter product name" {...field} />
+                  <Input placeholder={t.admin.form.enterName} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -141,10 +142,10 @@ const ProductForm = ({
               >;
             }) => (
               <FormItem className="w-full">
-                <FormLabel>Slug</FormLabel>
+                <FormLabel>{t.admin.form.slug}</FormLabel>
                 <FormControl>
                   <div className="relative">
-                    <Input placeholder="Enter slug" {...field} />
+                    <Input placeholder={t.admin.form.enterSlug} {...field} />
                     <Button
                       type="button"
                       className="bg-gray-500 hover:bg-gray-600 text-white px-4 py-1 mt-2"
@@ -155,7 +156,7 @@ const ProductForm = ({
                         );
                       }}
                     >
-                      Generate
+                      {t.admin.form.generate}
                     </Button>
                   </div>
                 </FormControl>
@@ -177,9 +178,9 @@ const ProductForm = ({
               >;
             }) => (
               <FormItem className="w-full">
-                <FormLabel>Category</FormLabel>
+                <FormLabel>{t.admin.category}</FormLabel>
                 <FormControl>
-                  <Input placeholder="Enter category" {...field} />
+                  <Input placeholder={t.admin.form.enterCategory} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -197,9 +198,9 @@ const ProductForm = ({
               >;
             }) => (
               <FormItem className="w-full">
-                <FormLabel>Brand</FormLabel>
+                <FormLabel>{t.admin.form.brand}</FormLabel>
                 <FormControl>
-                  <Input placeholder="Enter brand" {...field} />
+                  <Input placeholder={t.admin.form.enterBrand} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -219,9 +220,9 @@ const ProductForm = ({
               >;
             }) => (
               <FormItem className="w-full">
-                <FormLabel>Price</FormLabel>
+                <FormLabel>{t.common.price}</FormLabel>
                 <FormControl>
-                  <Input placeholder="Enter product price" {...field} />
+                  <Input placeholder={t.admin.form.enterPrice} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -239,9 +240,9 @@ const ProductForm = ({
               >;
             }) => (
               <FormItem className="w-full">
-                <FormLabel>Stock</FormLabel>
+                <FormLabel>{t.admin.stock}</FormLabel>
                 <FormControl>
-                  <Input placeholder="Enter stock" {...field} />
+                  <Input placeholder={t.admin.form.enterStock} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -254,7 +255,7 @@ const ProductForm = ({
             name="images"
             render={() => (
               <FormItem className="w-full">
-                <FormLabel>Images</FormLabel>
+                <FormLabel>{t.admin.form.images}</FormLabel>
                 <Card>
                   <CardContent className="space-y-2 mt-2 min-h-48">
                     <div className="flex-start space-x-2">
@@ -262,7 +263,7 @@ const ProductForm = ({
                         <Image
                           key={image}
                           src={image}
-                          alt="Product Image"
+                          alt={t.admin.form.productImage}
                           className="object-cover object-center rounded-sm w-20 h-20"
                           width={100}
                           height={100}
@@ -277,7 +278,7 @@ const ProductForm = ({
                           onUploadError={(error: Error) => {
                             toast({
                               variant: "destructive",
-                              description: `ERROR! ${error.message}`,
+                              description: fmt(t.admin.form.uploadError, { message: error.message }),
                             });
                           }}
                         />
@@ -291,7 +292,7 @@ const ProductForm = ({
           />
         </div>
         <div className="upload-field">
-          Featured Product
+          {t.admin.form.featured}
           <Card>
             <CardContent className="space-y-2 my-4 ">
               <FormField
@@ -305,14 +306,14 @@ const ProductForm = ({
                         onCheckedChange={field.onChange}
                       />
                     </FormControl>
-                    Is featured?
+                    {t.admin.form.isFeatured}
                   </FormItem>
                 )}
               />
               {isFeatured && banner && (
                 <Image
                   src={banner}
-                  alt="banner image"
+                  alt={t.admin.form.banner}
                   className="w-full object-cover object-center rounded-sm"
                   width={1920}
                   height={680}
@@ -328,7 +329,7 @@ const ProductForm = ({
                   onUploadError={(error: Error) => {
                     toast({
                       variant: "destructive",
-                      description: `ERROR! ${error.message}`,
+                      description: fmt(t.admin.form.uploadError, { message: error.message }),
                     });
                   }}
                 />
@@ -349,11 +350,11 @@ const ProductForm = ({
               >;
             }) => (
               <FormItem className="w-full">
-                <FormLabel>Description</FormLabel>
+                <FormLabel>{t.product.description}</FormLabel>
                 <FormControl>
                   <Textarea
                     className="resize-none"
-                    placeholder="Enter description"
+                    placeholder={t.product.enterDescription}
                     {...field}
                   />
                 </FormControl>
@@ -369,7 +370,11 @@ const ProductForm = ({
             className="w-full button col-span-2"
             disabled={form.formState.isSubmitting}
           >
-            {form.formState.isSubmitting ? "Creating..." : `${type} Product`}
+            {form.formState.isSubmitting
+              ? t.admin.creating
+              : type === "Create"
+                ? t.admin.createProduct
+                : t.admin.updateProduct}
           </Button>
         </div>
       </form>

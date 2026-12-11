@@ -9,13 +9,15 @@ import ReviewList from "./review-list";
 import { auth } from "@/auth";
 import Rating from "@/components/shared/product/reviews";
 import type { Metadata } from "next";
+import { getT } from "@/lib/i18n/server";
+import { categoryLabel, fmt } from "@/lib/i18n/dictionaries";
 
 export async function generateMetadata(props: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await props.params;
   const product = await getProductBySlug(slug);
-  if (!product) return { title: "Product Not Found" };
+  if (!product) return { title: (await getT()).meta.productNotFound };
 
   return {
     title: product.name,
@@ -42,13 +44,14 @@ const ProductDetailsPage = async (props: {
   const session = await auth();
   const userId = session?.user?.id;
 
+  const t = await getT();
   const inStock = product.stock > 0;
 
   return (
     <>
-      <nav aria-label="Breadcrumb" className="mb-6 text-sm text-muted-foreground">
+      <nav aria-label={t.product.breadcrumb} className="mb-6 text-sm text-muted-foreground">
         <Link href="/search" className="hover:text-foreground">
-          Shop
+          {t.header.shop}
         </Link>
         <span className="mx-2" aria-hidden>
           /
@@ -57,7 +60,7 @@ const ProductDetailsPage = async (props: {
           href={`/search?category=${encodeURIComponent(product.category)}`}
           className="hover:text-foreground"
         >
-          {product.category}
+          {categoryLabel(t, product.category)}
         </Link>
       </nav>
 
@@ -75,7 +78,7 @@ const ProductDetailsPage = async (props: {
           >
             <Rating value={Number(product.rating)} size="sm" />
             {product.numReviews}{" "}
-            {product.numReviews === 1 ? "review" : "reviews"}
+            {product.numReviews === 1 ? t.product.review : t.product.reviews}
           </a>
 
           <p className="mt-6 font-display text-3xl font-semibold">
@@ -90,9 +93,9 @@ const ProductDetailsPage = async (props: {
           >
             {inStock
               ? product.stock <= 5
-                ? `Only ${product.stock} left in stock`
-                : "In stock"
-              : "Sold out"}
+                ? fmt(t.product.onlyLeft, { count: product.stock })
+                : t.product.inStock
+              : t.product.soldOut}
           </p>
 
           {inStock && (
@@ -112,21 +115,22 @@ const ProductDetailsPage = async (props: {
           )}
 
           <div className="mt-10 border-t pt-6">
-            <h2 className="font-medium">About this shirt</h2>
+            <h2 className="font-medium">{t.product.about}</h2>
             <p className="mt-2 max-w-prose leading-relaxed text-muted-foreground">
               {product.description}
             </p>
           </div>
 
           <ul className="mt-6 space-y-1 border-t pt-6 text-sm text-muted-foreground">
-            <li>Free shipping on orders over R$100</li>
-            <li>Returns within 30 days of delivery</li>
+            {t.product.perks.map((perk) => (
+              <li key={perk}>{perk}</li>
+            ))}
           </ul>
         </div>
       </section>
 
       <section id="reviews" className="mt-20 scroll-mt-24 border-t pt-10">
-        <h2 className="h2-bold">Customer reviews</h2>
+        <h2 className="h2-bold">{t.product.customerReviews}</h2>
         <ReviewList
           userId={userId || ""}
           productId={product.id}

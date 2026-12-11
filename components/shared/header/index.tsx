@@ -5,9 +5,12 @@ import Menu from "./menu";
 import LogoMark from "@/components/shared/logo-mark";
 import CategoryDrawer from "./category-drawer";
 import Search from "./search";
+import { getT } from "@/lib/i18n/server";
+import { categoryLabel } from "@/lib/i18n/dictionaries";
 
 const Header = async () => {
   const categories = await getAllCategories();
+  const t = await getT();
 
   return (
     <header className="sticky top-0 z-40 w-full border-b bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/75">
@@ -21,7 +24,7 @@ const Header = async () => {
             {APP_NAME}
           </span>
         </Link>
-        <nav aria-label="Categories" className="ml-4 hidden lg:block">
+        <nav aria-label={t.header.categories} className="ml-4 hidden lg:block">
           <ul className="flex items-center gap-5 text-sm">
             {categories.map((c) => (
               <li key={c.category}>
@@ -29,7 +32,7 @@ const Header = async () => {
                   href={`/search?category=${encodeURIComponent(c.category)}`}
                   className="text-muted-foreground transition-colors hover:text-foreground"
                 >
-                  {c.category}
+                  {categoryLabel(t, c.category)}
                 </Link>
               </li>
             ))}

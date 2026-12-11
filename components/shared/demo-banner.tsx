@@ -1,8 +1,11 @@
+import { getT } from "@/lib/i18n/server";
+
 /**
  * Aviso fixo de loja demonstrativa (projeto de portfólio).
  * Pagamentos rodam em modo de teste: nenhum pedido é real.
  */
-const DemoBanner = () => {
+const DemoBanner = async () => {
+  const t = await getT();
   return (
     <div
       role="note"
@@ -12,8 +15,7 @@ const DemoBanner = () => {
         className="mr-2 inline-block size-1.5 rounded-full bg-thread align-middle"
         aria-hidden
       />
-      Demo store: orders are not shipped and payments run in test mode. Do
-      not enter real card details.
+      {t.banner}
     </div>
   );
 };

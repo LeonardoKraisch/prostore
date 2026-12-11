@@ -1,14 +1,12 @@
 import { auth } from "@/auth";
-import { Metadata } from "next";
 import { getOrderById } from "@/lib/actions/order.actions";
 import { notFound } from "next/navigation";
 import OrderDetailsTable from "./order-details-table";
 import { PaymentResultProps, ShippingAddressProps } from "@/types";
 import Stripe from "stripe";
+import { pageTitle } from "@/lib/i18n/server";
 
-export const metadata: Metadata = {
-  title: "Order Details",
-};
+export const generateMetadata = pageTitle("orderDetails");
 
 const OrderDetailsPage = async (props: { params: Promise<{ id: string }> }) => {
   const { id } = await props.params;

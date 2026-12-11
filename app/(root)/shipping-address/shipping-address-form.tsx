@@ -20,6 +20,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Loader } from "lucide-react";
 import { updateUserAddress } from "@/lib/actions/user.actions";
+import { useT } from "@/lib/i18n/client";
 
 type ShippingAddressInput = z.infer<typeof shippingAddressSchema>;
 
@@ -31,6 +32,7 @@ const ShippingAddressForm = ({
   const router = useRouter();
   const { toast } = useToast();
   const [isPending, startTransition] = useTransition();
+  const t = useT();
 
   const onSubmit: SubmitHandler<ShippingAddressInput> = async (data) => {
     startTransition(async () => {
@@ -55,9 +57,9 @@ const ShippingAddressForm = ({
   return (
     <div>
       <div className="max-w-md mx-auto space-y-4">
-        <h1 className="h2-bold mt-4">Shipping Address</h1>
+        <h1 className="h2-bold mt-4">{t.checkout.shippingTitle}</h1>
         <p className="text-sm text-muted-foreground">
-          Please enter an address to ship to
+          {t.checkout.shippingText}
         </p>
         <Form {...form}>
           <form
@@ -78,9 +80,9 @@ const ShippingAddressForm = ({
                   >;
                 }) => (
                   <FormItem className="w-full">
-                    <FormLabel>Full Name</FormLabel>
+                    <FormLabel>{t.checkout.fullName}</FormLabel>
                     <FormControl>
-                      <Input placeholder="Enter Full Name" {...field} />
+                      <Input placeholder={t.checkout.enterFullName} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -100,9 +102,9 @@ const ShippingAddressForm = ({
                   >;
                 }) => (
                   <FormItem className="w-full">
-                    <FormLabel>Address</FormLabel>
+                    <FormLabel>{t.checkout.address}</FormLabel>
                     <FormControl>
-                      <Input placeholder="Enter Address" {...field} />
+                      <Input placeholder={t.checkout.enterAddress} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -119,9 +121,9 @@ const ShippingAddressForm = ({
                   field: ControllerRenderProps<ShippingAddressInput, "city">;
                 }) => (
                   <FormItem className="w-full">
-                    <FormLabel>City</FormLabel>
+                    <FormLabel>{t.checkout.city}</FormLabel>
                     <FormControl>
-                      <Input placeholder="Enter City" {...field} />
+                      <Input placeholder={t.checkout.enterCity} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -141,9 +143,9 @@ const ShippingAddressForm = ({
                   >;
                 }) => (
                   <FormItem className="w-full">
-                    <FormLabel>Postal Code</FormLabel>
+                    <FormLabel>{t.checkout.postalCode}</FormLabel>
                     <FormControl>
-                      <Input placeholder="Enter Postal Code" {...field} />
+                      <Input placeholder={t.checkout.enterPostalCode} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -160,9 +162,9 @@ const ShippingAddressForm = ({
                   field: ControllerRenderProps<ShippingAddressInput, "country">;
                 }) => (
                   <FormItem className="w-full">
-                    <FormLabel>Country</FormLabel>
+                    <FormLabel>{t.checkout.country}</FormLabel>
                     <FormControl>
-                      <Input placeholder="Enter Country" {...field} />
+                      <Input placeholder={t.checkout.enterCountry} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -176,7 +178,7 @@ const ShippingAddressForm = ({
                 ) : (
                   <ArrowRight className="h-4 w-4" />
                 )}
-                Continue
+                {t.common.continue}
               </Button>
             </div>
           </form>

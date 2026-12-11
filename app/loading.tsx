@@ -1,7 +1,9 @@
 import Image from "next/image";
 import loader from "@/assets/loader.gif";
+import { getT } from "@/lib/i18n/server";
 
-const LoadingPage = () => {
+const LoadingPage = async () => {
+  const t = await getT();
   return (
     <div
       style={{
@@ -12,7 +14,7 @@ const LoadingPage = () => {
         width: "100vw",
       }}
     >
-      <Image src={loader} height={150} width={150} alt="Loading..." />
+      <Image src={loader} height={150} width={150} alt={t.loading} />
     </div>
   );
 };

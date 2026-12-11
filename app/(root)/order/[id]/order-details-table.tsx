@@ -30,6 +30,8 @@ import { Button } from "@/components/ui/button";
 import { useTransition } from "react";
 
 import StripePayment from "./stripe-payment";
+import { useLocale, useT } from "@/lib/i18n/client";
+import { fmt } from "@/lib/i18n/dictionaries";
 
 const OrderDetailsTable = ({
   order,
@@ -43,6 +45,8 @@ const OrderDetailsTable = ({
   isAdmin: boolean;
 }) => {
   const { toast } = useToast();
+  const t = useT();
+  const locale = useLocale();
   const {
     shippingAddress,
     orderItems,
@@ -62,10 +66,10 @@ const OrderDetailsTable = ({
     const [{ isPending, isRejected }] = usePayPalScriptReducer();
     let status = "";
     if (isPending) {
-      status = "Loading PayPal...";
+      status = t.order.loadingPaypal;
     }
     if (isRejected) {
-      status = "Failed to load PayPal";
+      status = t.order.failedPaypal;
     }
     return status;
   };
@@ -106,7 +110,7 @@ const OrderDetailsTable = ({
           })
         }
       >
-        {isPending ? "Processing..." : "Mark as Paid"}
+        {isPending ? t.common.processing : t.order.markPaid}
       </Button>
     );
   };
@@ -129,32 +133,32 @@ const OrderDetailsTable = ({
           })
         }
       >
-        {isPending ? "Processing..." : "Mark as Delivered"}
+        {isPending ? t.common.processing : t.order.markDelivered}
       </Button>
     );
   };
 
   return (
     <div>
-      <h1 className="py-4 text-2xl">Order {formatId(id)}</h1>
+      <h1 className="py-4 text-2xl">{fmt(t.order.title, { id: formatId(id) })}</h1>
       <div className="grid md:grid-cols-3 md:gap-5">
         <div className="col-span-2 space-4-y overflow-x-auto">
           <Card>
             <CardContent className="gap-4 p-4">
-              <h2 className="text-xl pb-4">Payment Method</h2>
-              <p className="mb-2">{paymentMethod}</p>
+              <h2 className="text-xl pb-4">{t.checkout.paymentTitle}</h2>
+              <p className="mb-2">{t.checkout.methods[paymentMethod] ?? paymentMethod}</p>
               {isPaid ? (
                 <Badge variant="secondary">
-                  Paid at {formatDateTime(paidAt!).dateTime}
+                  {fmt(t.common.paidAt, { date: formatDateTime(paidAt!, locale).dateTime })}
                 </Badge>
               ) : (
-                <Badge variant="destructive">Not Paid</Badge>
+                <Badge variant="destructive">{t.common.notPaid}</Badge>
               )}
             </CardContent>
           </Card>
           <Card className="my-2">
             <CardContent className="gap-4 p-4">
-              <h2 className="text-xl pb-4">Shipping Address</h2>
+              <h2 className="text-xl pb-4">{t.checkout.shippingTitle}</h2>
               <p className="font-medium">{shippingAddress.fullName}</p>
               <p className="mb-2">
                 {shippingAddress.streetAddress}, {shippingAddress.city}{" "}
@@ -163,22 +167,22 @@ const OrderDetailsTable = ({
 
               {isDelivered ? (
                 <Badge variant="secondary">
-                  Delivered at {formatDateTime(deliveredAt!).dateTime}
+                  {fmt(t.common.deliveredAt, { date: formatDateTime(deliveredAt!, locale).dateTime })}
                 </Badge>
               ) : (
-                <Badge variant="destructive">Not Delivered</Badge>
+                <Badge variant="destructive">{t.common.notDelivered}</Badge>
               )}
             </CardContent>
           </Card>
           <Card>
             <CardContent className="p-4 gap-4">
-              <h2 className="text-xl pb-4">Order Items</h2>
+              <h2 className="text-xl pb-4">{t.checkout.orderItems}</h2>
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Item</TableHead>
-                    <TableHead>Quantity</TableHead>
-                    <TableHead>Price</TableHead>
+                    <TableHead>{t.common.item}</TableHead>
+                    <TableHead>{t.common.quantity}</TableHead>
+                    <TableHead>{t.common.price}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -186,7 +190,7 @@ const OrderDetailsTable = ({
                     <TableRow key={item.slug}>
                       <TableCell>
                         <Link
-                          href={`/product/{item.slug}`}
+                          href={`/product/${item.slug}`}
                           className="flex items-center"
                         >
                           <Image
@@ -202,7 +206,7 @@ const OrderDetailsTable = ({
                         <span className="px-2">{item.quantity}</span>
                       </TableCell>
                       <TableCell className="text-right">
-                        ${item.price}
+                        {formatCurrency(item.price)}
                       </TableCell>
                     </TableRow>
                   ))}
@@ -215,19 +219,19 @@ const OrderDetailsTable = ({
           <Card>
             <CardContent className="p-4 gap-4 space-y-4">
               <div className="flex justify-between">
-                <div>Items</div>
+                <div>{t.common.items}</div>
                 <div>{formatCurrency(itemsPrice)}</div>
               </div>
               <div className="flex justify-between">
-                <div>Tax</div>
+                <div>{t.common.tax}</div>
                 <div>{formatCurrency(taxPrice)}</div>
               </div>
               <div className="flex justify-between">
-                <div>Shipping</div>
+                <div>{t.common.shipping}</div>
                 <div>{formatCurrency(shippingPrice)}</div>
               </div>
               <div className="flex justify-between">
-                <div>Total</div>
+                <div>{t.common.total}</div>
                 <div>{formatCurrency(totalPrice)}</div>
               </div>
               {!isPaid && paymentMethod === "PayPal" && (
@@ -252,7 +256,7 @@ const OrderDetailsTable = ({
               {!isPaid && paymentMethod === "Stripe" && stripeClientSecret && (
                 <StripePayment
                   clientSecret={stripeClientSecret}
-                  priceInCents={Number(totalPrice) * 100}
+                  priceInCents={Math.round(Number(totalPrice) * 100)}
                   orderId={id}
                 />
               )}

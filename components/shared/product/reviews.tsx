@@ -1,3 +1,8 @@
+"use client";
+
+import { useT } from "@/lib/i18n/client";
+import { fmt } from "@/lib/i18n/dictionaries";
+
 const Rating = ({
   value,
   caption,
@@ -7,6 +12,7 @@ const Rating = ({
   caption?: string;
   size?: "sm" | "md";
 }) => {
+  const t = useT();
   const starClass = `text-primary h-auto fill-current ${size === "sm" ? "w-3.5" : "w-5"}`;
   const Full = () => (
     <svg
@@ -41,7 +47,7 @@ const Rating = ({
       <div
         className="flex gap-0.5"
         role="img"
-        aria-label={`Rated ${value.toFixed(1)} out of 5`}
+        aria-label={fmt(t.product.rated, { value: value.toFixed(1) })}
       >
         {value >= 1 ? <Full /> : value >= 0.5 ? <Half /> : <Empty />}
         {value >= 2 ? <Full /> : value >= 1.5 ? <Half /> : <Empty />}

@@ -1,8 +1,7 @@
-import { Metadata } from "next";
 import { auth } from "@/auth";
 import { getOrderSummary } from "@/lib/actions/order.actions";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { BadgeDollarSign, CreditCard, Users } from "lucide-react";
+import { BadgeDollarSign, CreditCard, Shirt, Users } from "lucide-react";
 import { formatCurrency, formatDateTime } from "@/lib/utils";
 import {
   Table,
@@ -14,10 +13,10 @@ import {
 } from "@/components/ui/table";
 import Link from "next/link";
 import Charts from "./charts";
+import { pageTitle } from "@/lib/i18n/server";
+import { getLocale, getT } from "@/lib/i18n/server";
 
-export const metadata: Metadata = {
-  title: "Admin Overview",
-};
+export const generateMetadata = pageTitle("adminOverview");
 
 const AdminOverviewPage = async () => {
   const session = await auth();
@@ -26,14 +25,15 @@ const AdminOverviewPage = async () => {
   }
 
   const summary = await getOrderSummary();
+  const [t, locale] = await Promise.all([getT(), getLocale()]);
 
   return (
     <div className="space-y-2">
-      <h1 className="h2-bold">Dashboard</h1>
+      <h1 className="h2-bold">{t.admin.dashboard}</h1>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card className="pb-3 pt-3">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 ">
-            <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
+            <CardTitle className="text-sm font-medium">{t.admin.totalRevenue}</CardTitle>
             <BadgeDollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -46,7 +46,7 @@ const AdminOverviewPage = async () => {
         </Card>
         <Card className="pb-3 pt-3">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 ">
-            <CardTitle className="text-sm font-medium">Sales</CardTitle>
+            <CardTitle className="text-sm font-medium">{t.admin.sales}</CardTitle>
             <CreditCard className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -55,7 +55,7 @@ const AdminOverviewPage = async () => {
         </Card>
         <Card className="pb-3 pt-3">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 ">
-            <CardTitle className="text-sm font-medium">Customers</CardTitle>
+            <CardTitle className="text-sm font-medium">{t.admin.customers}</CardTitle>
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -64,8 +64,8 @@ const AdminOverviewPage = async () => {
         </Card>
         <Card className="pb-3 pt-3">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 ">
-            <CardTitle className="text-sm font-medium">Products</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium">{t.admin.products}</CardTitle>
+            <Shirt className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{summary.productsCount}</div>
@@ -75,7 +75,7 @@ const AdminOverviewPage = async () => {
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
         <Card className="pb-3 pt-3 col-span-4">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 ">
-            <CardTitle className="text-lg font-medium">Overview</CardTitle>
+            <CardTitle className="text-lg font-medium">{t.admin.overview}</CardTitle>
           </CardHeader>
           <CardContent>
             <Charts data={{ salesData: summary.salesData }} />
@@ -83,28 +83,28 @@ const AdminOverviewPage = async () => {
         </Card>
         <Card className="pb-3 pt-3 col-span-3">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 ">
-            <CardTitle className="text-lg font-medium">Recent Sales</CardTitle>
+            <CardTitle className="text-lg font-medium">{t.admin.recentSales}</CardTitle>
           </CardHeader>
           <CardContent>
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Buyer</TableHead>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Total</TableHead>
-                  <TableHead>Actions</TableHead>
+                  <TableHead>{t.admin.buyer}</TableHead>
+                  <TableHead>{t.common.date}</TableHead>
+                  <TableHead>{t.common.total}</TableHead>
+                  <TableHead>{t.common.actions}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {summary.latestSales.map((order) => (
                   <TableRow key={order.id}>
-                    <TableCell>{order?.user?.name ?? "Deleted User"}</TableCell>
+                    <TableCell>{order?.user?.name ?? t.common.deletedUser}</TableCell>
                     <TableCell>
-                      {formatDateTime(order.createdAt).dateOnly}
+                      {formatDateTime(order.createdAt, locale).dateOnly}
                     </TableCell>
                     <TableCell>{formatCurrency(order.totalPrice)}</TableCell>
                     <TableCell>
-                      <Link href={`/order/${order.id}`}>Details</Link>
+                      <Link href={`/order/${order.id}`}>{t.common.details}</Link>
                     </TableCell>
                   </TableRow>
                 ))}

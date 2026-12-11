@@ -10,14 +10,16 @@ import {
   DropdownMenuLabel,
 } from "@/components/ui/dropdown-menu";
 import { UserIcon } from "lucide-react";
+import { getT } from "@/lib/i18n/server";
 
 const UserButton = async () => {
   const session = await auth();
+  const t = await getT();
   if (!session) {
     return (
       <Button asChild variant="ghost" size="sm">
         <Link href="/sign-in">
-          <UserIcon /> <span className="hidden sm:inline">Sign in</span>
+          <UserIcon /> <span className="hidden sm:inline">{t.header.signIn}</span>
         </Link>
       </Button>
     );
@@ -33,7 +35,7 @@ const UserButton = async () => {
             <Button
               variant="ghost"
               className="relative ml-1 flex h-8 w-8 items-center justify-center rounded-full bg-secondary font-display font-semibold text-secondary-foreground"
-              aria-label="Account menu"
+              aria-label={t.header.accountMenu}
             >
               {firstInitial}
             </Button>
@@ -53,14 +55,14 @@ const UserButton = async () => {
             </div>
           </DropdownMenuLabel>
           <DropdownMenuItem>
-            <Link href="/user/profile">Profile</Link>
+            <Link href="/user/profile">{t.header.profile}</Link>
           </DropdownMenuItem>
           <DropdownMenuItem>
-            <Link href="/user/orders">Orders</Link>
+            <Link href="/user/orders">{t.header.orders}</Link>
           </DropdownMenuItem>
           {session?.user?.role === "admin" && (
             <DropdownMenuItem>
-              <Link href="/admin/overview">Admin</Link>
+              <Link href="/admin/overview">{t.header.admin}</Link>
             </DropdownMenuItem>
           )}
           <DropdownMenuItem className="p-0 mb-1">
@@ -69,7 +71,7 @@ const UserButton = async () => {
                 className="w-full py-4 px-2 h-4 justify-start"
                 variant="ghost"
               >
-                Sign out
+                {t.header.signOut}
               </Button>
             </form>
           </DropdownMenuItem>

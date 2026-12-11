@@ -6,6 +6,7 @@ import { formatError } from "../utils";
 import { auth } from "@/auth";
 import { prisma } from "@/db/prisma";
 import { revalidatePath } from "next/cache";
+import { tr } from "@/lib/i18n/server";
 
 export async function createUpdateReview(
   data: z.infer<typeof insertReviewSchema>,
@@ -61,9 +62,9 @@ export async function createUpdateReview(
       });
     });
     revalidatePath(`/product/${product.slug}`);
-    return { success: true, message: "Review created successfully" };
+    return { success: true, message: await tr("Review created successfully") };
   } catch (error) {
-    return { success: false, message: formatError(error) };
+    return { success: false, message: await tr(formatError(error)) };
   }
 }
 

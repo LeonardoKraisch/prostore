@@ -5,6 +5,8 @@ import {
   getAllCategories,
 } from "@/lib/actions/product.actions";
 import Link from "next/link";
+import { getT } from "@/lib/i18n/server";
+import { categoryLabel, fmt, type Dictionary } from "@/lib/i18n/dictionaries";
 
 export async function generateMetadata(props: {
   searchParams: Promise<{
@@ -27,65 +29,34 @@ export async function generateMetadata(props: {
   const isPriceSet = price && price !== "all" && price.trim() !== "";
   const isRatingSet = rating && rating !== "all" && rating.trim() !== "";
 
+  const t = await getT();
   if (isQuerySet || isCategorySet || isPriceSet || isRatingSet) {
-    return {
-      title: `Search ${isQuerySet ? q : ""} ${isCategorySet ? `: Category ${category}` : ""} ${isPriceSet ? `: Price ${price}` : ""} ${isRatingSet ? `: Rating ${rating}` : ""}`,
-    };
-  } else {
-    return {
-      title: `Search Products`,
-    };
+    const parts = [
+      isQuerySet && q,
+      isCategorySet && `${t.search.category}: ${categoryLabel(t, category)}`,
+      isPriceSet && `${t.search.price}: ${price}`,
+      isRatingSet && `${t.search.rating}: ${rating}+`,
+    ].filter(Boolean);
+    return { title: `${t.search.title}: ${parts.join(" · ")}` };
   }
+  return { title: t.meta.search };
 }
 
-const prices = [
-  {
-    name: "R$1 to R$50",
-    value: "1-50",
-  },
-  {
-    name: "R$51 to R$100",
-    value: "51-100",
-  },
-  {
-    name: "R$101 to R$200",
-    value: "101-200",
-  },
-  {
-    name: "R$201 to R$500",
-    value: "201-500",
-  },
-  {
-    name: "R$501 to R$1000",
-    value: "501-1000",
-  },
-];
+const PRICE_RANGES = ["1-50", "51-100", "101-200", "201-500", "501-1000"];
+const RATINGS = ["4", "3", "2", "1"];
+const SORTS = ["newest", "lowest", "highest", "rating"] as const;
 
-const ratings = [
-  {
-    name: "4 stars & up",
-    value: "4",
-  },
-  {
-    name: "3 stars & up",
-    value: "3",
-  },
-  {
-    name: "2 stars & up",
-    value: "2",
-  },
-  {
-    name: "1 star & up",
-    value: "1",
-  },
-];
-
-const sortOrders = [
-  { value: "newest", label: "Newest" },
-  { value: "lowest", label: "Price: low to high" },
-  { value: "highest", label: "Price: high to low" },
-  { value: "rating", label: "Top rated" },
-];
+const filterOptions = (t: Dictionary) => ({
+  prices: PRICE_RANGES.map((value) => {
+    const [min, max] = value.split("-");
+    return { value, name: fmt(t.search.priceRange, { min, max }) };
+  }),
+  ratings: RATINGS.map((value) => ({
+    value,
+    name: fmt(value === "1" ? t.search.star : t.search.stars, { n: value }),
+  })),
+  sortOrders: SORTS.map((value) => ({ value, label: t.search.sorts[value] })),
+});
 
 const FilterGroup = ({
   title,
@@ -165,6 +136,8 @@ const SearchPage = async (props: {
   };
 
   const categories = await getAllCategories();
+  const t = await getT();
+  const { prices, ratings, sortOrders } = filterOptions(t);
 
   const products = await getAllProducts({
     query: q,
@@ -184,33 +157,33 @@ const SearchPage = async (props: {
   ].filter(Boolean) as string[];
 
   const heading = isSet(category)
-    ? category
+    ? categoryLabel(t, category)
     : isSet(q)
-      ? `Results for “${q}”`
-      : "All products";
+      ? fmt(t.search.resultsFor, { q })
+      : t.search.allProducts;
 
   return (
     <div className="grid gap-8 md:grid-cols-[200px_1fr] lg:gap-12">
-      <aside className="space-y-6 md:pt-2" aria-label="Filters">
+      <aside className="space-y-6 md:pt-2" aria-label={t.search.filters}>
         <FilterGroup
-          title="Category"
+          title={t.search.category}
           items={[
             {
-              label: "All",
+              label: t.search.all,
               href: getFilterUrl({ c: "all" }),
               active: !isSet(category),
             },
             ...categories.map((c) => ({
-              label: c.category,
+              label: categoryLabel(t, c.category),
               href: getFilterUrl({ c: String(c.category) }),
               active: category === String(c.category),
             })),
           ]}
         />
         <FilterGroup
-          title="Price"
+          title={t.search.price}
           items={[
-            { label: "Any", href: getFilterUrl({ p: "all" }), active: !isSet(price) },
+            { label: t.search.any, href: getFilterUrl({ p: "all" }), active: !isSet(price) },
             ...prices.map((p) => ({
               label: p.name,
               href: getFilterUrl({ p: p.value }),
@@ -219,9 +192,9 @@ const SearchPage = async (props: {
           ]}
         />
         <FilterGroup
-          title="Customer rating"
+          title={t.search.rating}
           items={[
-            { label: "Any", href: getFilterUrl({ r: "all" }), active: !isSet(rating) },
+            { label: t.search.any, href: getFilterUrl({ r: "all" }), active: !isSet(rating) },
             ...ratings.map((r) => ({
               label: r.name,
               href: getFilterUrl({ r: r.value }),
@@ -237,9 +210,10 @@ const SearchPage = async (props: {
             <h1 className="h2-bold">{heading}</h1>
             <p className="mt-1 text-sm text-muted-foreground">
               {products.totalCount === 0
-                ? "No products"
-                : `${products.totalCount} ${products.totalCount === 1 ? "product" : "products"}`}
-              {activeFilters.length > 0 && ` for ${activeFilters.join(", ")}`}
+                ? t.search.noProducts
+                : `${products.totalCount} ${products.totalCount === 1 ? t.search.product : t.search.products}`}
+              {activeFilters.length > 0 &&
+                fmt(t.search.forFilters, { filters: activeFilters.join(", ") })}
               {hasFilters && (
                 <>
                   {" "}
@@ -247,13 +221,13 @@ const SearchPage = async (props: {
                     href="/search"
                     className="font-medium text-primary underline-offset-4 hover:underline"
                   >
-                    Clear filters
+                    {t.search.clearFilters}
                   </Link>
                 </>
               )}
             </p>
           </div>
-          <nav aria-label="Sort" className="flex flex-wrap gap-1 text-sm">
+          <nav aria-label={t.search.sort} className="flex flex-wrap gap-1 text-sm">
             {sortOrders.map((s) => (
               <Link
                 key={s.value}
@@ -274,13 +248,13 @@ const SearchPage = async (props: {
         {products.data.length === 0 ? (
           <div className="py-16 text-center">
             <p className="font-display text-xl font-semibold">
-              Nothing matches these filters
+              {t.search.nothing}
             </p>
             <p className="mt-2 text-muted-foreground">
-              Try a different category or price range.
+              {t.search.tryDifferent}
             </p>
             <Button asChild className="mt-6">
-              <Link href="/search">Clear filters</Link>
+              <Link href="/search">{t.search.clearFilters}</Link>
             </Button>
           </div>
         ) : (
@@ -297,7 +271,7 @@ const SearchPage = async (props: {
 
         {products.totalPages > 1 && (
           <nav
-            aria-label="Pagination"
+            aria-label={t.search.pagination}
             className="mt-12 flex items-center justify-center gap-2 text-sm"
           >
             {Array.from({ length: products.totalPages }, (_, i) => i + 1).map(

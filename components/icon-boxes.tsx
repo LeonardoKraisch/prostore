@@ -1,24 +1,11 @@
 import { RotateCcw, Truck, WalletCards } from "lucide-react";
+import { getT } from "@/lib/i18n/server";
 
-const services = [
-  {
-    icon: Truck,
-    title: "Free shipping over R$100",
-    text: "Orders below that ship for a flat R$10.",
-  },
-  {
-    icon: RotateCcw,
-    title: "30-day returns",
-    text: "Wrong size? Send it back within 30 days of delivery.",
-  },
-  {
-    icon: WalletCards,
-    title: "Pay your way",
-    text: "Card via Stripe, PayPal or cash on delivery.",
-  },
-];
+const ICONS = [Truck, RotateCcw, WalletCards];
 
-const IconBoxes = () => {
+const IconBoxes = async () => {
+  const t = await getT();
+  const services = t.home.services.map((s, i) => ({ ...s, icon: ICONS[i] }));
   return (
     <section className="my-16 grid gap-8 border-y py-8 md:grid-cols-3 md:gap-0 md:divide-x">
       {services.map(({ icon: Icon, title, text }) => (

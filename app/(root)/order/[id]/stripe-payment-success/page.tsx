@@ -3,6 +3,7 @@ import { getOrderById } from "@/lib/actions/order.actions";
 import { notFound, redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { getT } from "@/lib/i18n/server";
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
 
@@ -26,14 +27,15 @@ const SuccessPage = async (props: {
   const isSuccess = paymentIntent.status === "succeeded";
 
   if (!isSuccess) return redirect(`/order/${id}`);
+  const t = await getT();
 
   return (
     <div className="max-w-4xl w-full mx-auto space-y-8">
       <div className="flex flex-col gap-6 items-center">
-        <h1 className="h1-bold">Thanks for your purchase</h1>
-        <div>We are processing your order.</div>
+        <h1 className="h1-bold">{t.order.thanks}</h1>
+        <div>{t.order.processingOrder}</div>
         <Button asChild>
-          <Link href={`/order/${id}`}>View order</Link>
+          <Link href={`/order/${id}`}>{t.order.viewOrder}</Link>
         </Button>
       </div>
     </div>

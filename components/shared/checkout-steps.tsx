@@ -1,10 +1,12 @@
 import React from "react";
 import { cn } from "@/lib/utils";
+import { getT } from "@/lib/i18n/server";
 
-const CheckoutSteps = ({ current = 0 }) => {
+const CheckoutSteps = async ({ current = 0 }) => {
+  const steps = (await getT()).checkout.steps;
   return (
     <div className="flex-between flex-col md:flex-row space-x-2 space-y-2 mb-10">
-      {["User Login", "Shipping Address", "Payment Method", "Place Order"].map(
+      {steps.map(
         (step, index) => (
           <React.Fragment key={step}>
             <div
@@ -15,7 +17,7 @@ const CheckoutSteps = ({ current = 0 }) => {
             >
               {step}
             </div>
-            {step !== "Place Order" && (
+            {index < steps.length - 1 && (
               <hr className="w-16 border-t border-gray-300 mx-2" />
             )}
           </React.Fragment>

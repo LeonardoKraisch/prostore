@@ -10,6 +10,7 @@ import { useFormStatus } from "react-dom";
 import { signUpUser } from "@/lib/actions/user.actions";
 import { useSearchParams } from "next/navigation";
 import { safeCallbackUrl } from "@/lib/safe-redirect";
+import { useT } from "@/lib/i18n/client";
 
 const SignUpForm = () => {
   const [data, action] = useActionState(signUpUser, {
@@ -18,13 +19,14 @@ const SignUpForm = () => {
   });
 
   const searchParams = useSearchParams();
+  const t = useT();
   const callbackUrl = safeCallbackUrl(searchParams.get("callbackUrl"));
 
   const SignUpButton = () => {
     const { pending } = useFormStatus();
     return (
       <Button disabled={pending} className="w-full" variant="default">
-        {pending ? "Submitting..." : "Sign Up"}
+        {pending ? t.common.submitting : t.auth.signUp}
       </Button>
     );
   };
@@ -34,7 +36,7 @@ const SignUpForm = () => {
       <input type="hidden" name="callbackUrl" value={callbackUrl} />
       <div className="space-y-6">
         <div>
-          <Label htmlFor="name">Name</Label>
+          <Label htmlFor="name">{t.common.name}</Label>
           <Input
             id="name"
             name="name"
@@ -44,7 +46,7 @@ const SignUpForm = () => {
           />
         </div>
         <div>
-          <Label htmlFor="email">Email</Label>
+          <Label htmlFor="email">{t.common.email}</Label>
           <Input
             id="email"
             name="email"
@@ -54,23 +56,23 @@ const SignUpForm = () => {
           />
         </div>
         <div>
-          <Label htmlFor="password">Password</Label>
+          <Label htmlFor="password">{t.auth.password}</Label>
           <Input
             id="password"
             name="password"
             type="password"
-            autoComplete="current-password"
+            autoComplete="new-password"
             required
             defaultValue={signUpDefaultValues.password}
           />
         </div>
         <div>
-          <Label htmlFor="confirmPassword">Confirm Password</Label>
+          <Label htmlFor="confirmPassword">{t.auth.confirmPassword}</Label>
           <Input
             id="confirmPassword"
             name="confirmPassword"
             type="password"
-            autoComplete="current-password"
+            autoComplete="new-password"
             required
             defaultValue={signUpDefaultValues.confirmPassword}
           />
@@ -84,9 +86,9 @@ const SignUpForm = () => {
         )}
 
         <div className="text-sm text-center text-muted-foreground">
-          Already have an account?{" "}
+          {t.auth.haveAccount}{" "}
           <Link href="/sign-in" target="_self" className="link">
-            Sign in
+            {t.auth.signIn}
           </Link>
         </div>
       </div>

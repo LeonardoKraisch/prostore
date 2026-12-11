@@ -22,6 +22,7 @@ import {
   FormField,
   FormItem,
   FormLabel,
+  FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -37,6 +38,7 @@ import {
   createUpdateReview,
   getReviewByProductId,
 } from "@/lib/actions/review.actions";
+import { useT } from "@/lib/i18n/client";
 
 const ReviewForm = ({
   userId,
@@ -49,6 +51,7 @@ const ReviewForm = ({
 }) => {
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
+  const t = useT();
   const form = useForm<z.infer<typeof insertReviewSchema>>({
     resolver: zodResolver(insertReviewSchema),
     defaultValues: reviewFormDefaultValues,
@@ -93,15 +96,15 @@ const ReviewForm = ({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <Button onClick={handleOpenForm} variant="default">
-        Leave a Review
+        {t.product.leaveReview}
       </Button>
       <DialogContent className="sm:max-w-[425px]">
         <Form {...form}>
           <form method="post" onSubmit={form.handleSubmit(onSubmit)}>
             <DialogHeader>
-              <DialogTitle>Write a Review</DialogTitle>
+              <DialogTitle>{t.product.writeReview}</DialogTitle>
               <DialogDescription>
-                Share your thoughts and opinions about the product.
+                {t.product.shareThoughts}
               </DialogDescription>
             </DialogHeader>
             <div className="grid gap-4 py-4">
@@ -110,10 +113,11 @@ const ReviewForm = ({
                 name="title"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Title</FormLabel>
+                    <FormLabel>{t.product.title}</FormLabel>
                     <FormControl>
-                      <Input placeholder="Enter title" {...field} />
+                      <Input placeholder={t.product.enterTitle} {...field} />
                     </FormControl>
+                    <FormMessage />
                   </FormItem>
                 )}
               />
@@ -122,10 +126,11 @@ const ReviewForm = ({
                 name="description"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Description</FormLabel>
+                    <FormLabel>{t.product.description}</FormLabel>
                     <FormControl>
-                      <Textarea placeholder="Enter description" {...field} />
+                      <Textarea placeholder={t.product.enterDescription} {...field} />
                     </FormControl>
+                    <FormMessage />
                   </FormItem>
                 )}
               />
@@ -134,7 +139,7 @@ const ReviewForm = ({
                 name="rating"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Rating</FormLabel>
+                    <FormLabel>{t.product.rating}</FormLabel>
                     <Select
                       onValueChange={field.onChange}
                       value={String(field.value)}
@@ -162,7 +167,7 @@ const ReviewForm = ({
                 disabled={form.formState.isSubmitting}
                 type="submit"
               >
-                {form.formState.isSubmitting ? "Submitting..." : "Submit"}
+                {form.formState.isSubmitting ? t.common.submitting : t.common.submit}
               </Button>
             </DialogFooter>
           </form>
